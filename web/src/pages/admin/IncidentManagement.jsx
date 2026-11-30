@@ -131,8 +131,8 @@ const IncidentManagement = () => {
                 </thead>
                 <tbody>
                   {incidents.map((incident) => {
-                    const guardName = incident.guard_name || incident.guard?.badge_number || `Guard #${incident.guard?.id || incident.guard}`;
-                    const siteName = incident.site_name || incident.site?.name || '-';
+                    const guardName = incident.guard_name || incident.guard?.full_name || `Guard #${incident.guard?.id || incident.guard}`;
+                    const siteName = incident.site_name || incident.site?.site_name || incident.site?.name || '-';
 
                     return (
                       <tr key={incident.id}>
@@ -182,8 +182,8 @@ const IncidentManagement = () => {
           onClose={() => setIsResponseModalOpen(false)}
         >
           <div style={{ marginBottom: '16px', background: '#f8fafc', padding: '12px', borderRadius: '6px' }}>
-            <p><strong>Reported by:</strong> {selectedIncident.guard_name || selectedIncident.guard?.badge_number}</p>
-            <p><strong>Site:</strong> {selectedIncident.site_name || selectedIncident.site?.name || '-'}</p>
+            <p><strong>Reported by:</strong> {selectedIncident.guard_name || selectedIncident.guard?.full_name || '-'}</p>
+            <p><strong>Site:</strong> {selectedIncident.site_name || selectedIncident.site?.site_name || selectedIncident.site?.name || '-'}</p>
             <p style={{ marginTop: '8px' }}><strong>Details:</strong> {selectedIncident.description}</p>
           </div>
 

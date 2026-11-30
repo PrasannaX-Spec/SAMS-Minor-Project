@@ -43,7 +43,7 @@ const AdminDashboard = () => {
         ] = await Promise.allSettled([
           guardService.getGuards(),
           scheduleService.getSchedules({ duty_date: today }),
-          attendanceService.getAttendance({ date: today }),
+          attendanceService.getAttendance({ duty_date: today }),
           emergencyService.getAlerts({ status: 'PENDING' }),
           incidentService.getIncidents({ status: 'SUBMITTED' }),
           requestService.getRequests({ status: 'SUBMITTED' }),

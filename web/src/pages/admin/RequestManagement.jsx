@@ -131,8 +131,8 @@ const RequestManagement = () => {
                 </thead>
                 <tbody>
                   {requests.map((req) => {
-                    const guardName = req.guard_name || req.guard?.badge_number || `Guard #${req.guard?.id || req.guard}`;
-                    const siteName = req.site_name || req.site?.name || '-';
+                    const guardName = req.guard_name || req.guard?.full_name || `Guard #${req.guard?.id || req.guard}`;
+                    const siteName = req.site_name || req.site?.site_name || req.site?.name || '-';
 
                     return (
                       <tr key={req.id}>
@@ -182,8 +182,8 @@ const RequestManagement = () => {
           onClose={() => setIsResponseModalOpen(false)}
         >
           <div style={{ marginBottom: '16px', background: '#f8fafc', padding: '12px', borderRadius: '6px' }}>
-            <p><strong>Guard:</strong> {selectedRequest.guard_name || selectedRequest.guard?.badge_number}</p>
-            <p><strong>Site:</strong> {selectedRequest.site_name || selectedRequest.site?.name || '-'}</p>
+            <p><strong>Guard:</strong> {selectedRequest.guard_name || selectedRequest.guard?.full_name || '-'}</p>
+            <p><strong>Site:</strong> {selectedRequest.site_name || selectedRequest.site?.site_name || selectedRequest.site?.name || '-'}</p>
             <p style={{ marginTop: '8px' }}><strong>Details:</strong> {selectedRequest.description}</p>
           </div>
 

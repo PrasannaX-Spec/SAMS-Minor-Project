@@ -26,14 +26,14 @@ export const clientService = {
     return response.data;
   },
 
-  // For Client portal to view client's own sites and assigned guards
+  // For Client portal to view client's own sites and assigned guards (role-scoped on backend)
   getMySites: async () => {
-    const response = await api.get('/clients/my-sites/');
+    const response = await api.get('/sites/');
     return response.data;
   },
 
   getMyGuards: async () => {
-    const response = await api.get('/clients/my-guards/');
+    const response = await api.get('/guards/');
     return response.data;
   },
 };

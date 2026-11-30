@@ -34,9 +34,19 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// Response interceptor: handle 401 with token refresh
+// Response interceptor: unwrap backend { success, message, data } envelope and handle 401 refresh
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    if (
+      response?.data &&
+      typeof response.data === 'object' &&
+      'success' in response.data &&
+      'data' in response.data
+    ) {
+      response.data = response.data.data;
+    }
+    return response;
+  },
   async (error) => {
     const originalRequest = error.config;
 
@@ -44,8 +54,8 @@ api.interceptors.response.use(
     if (
       error.response?.status === 401 &&
       !originalRequest._retry &&
-      !originalRequest.url.includes('/accounts/login/') &&
-      !originalRequest.url.includes('/accounts/token/refresh/')
+      !originalRequest.url.includes('/auth/login/') &&
+      !originalRequest.url.includes('/auth/refresh/')
     ) {
       if (isRefreshing) {
         return new Promise((resolve, reject) => {
@@ -69,10 +79,14 @@ api.interceptors.response.use(
       }
 
       try {
-        const response = await axios.post(`${API_BASE_URL}/accounts/token/refresh/`, {
+        const response = await axios.post(`${API_BASE_URL}/auth/refresh/`, {
           refresh: refreshToken,
         });
-        const newAccessToken = response.data.access;
+        const payload = response.data?.data ?? response.data;
+        const newAccessToken = payload.access;
+        if (payload.refresh) {
+          localStorage.setItem('refresh_token', payload.refresh);
+        }
         localStorage.setItem('access_token', newAccessToken);
 
         api.defaults.headers.common.Authorization = `Bearer ${newAccessToken}`;

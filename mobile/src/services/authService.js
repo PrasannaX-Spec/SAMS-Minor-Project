@@ -3,7 +3,7 @@ import { storage } from '../utils/storage';
 
 export const authService = {
   login: async (username, password) => {
-    const response = await api.post('/accounts/login/', { username, password });
+    const response = await api.post('/auth/login/', { username, password });
     const { access, refresh, user } = response.data;
     if (access) {
       await storage.setItem('access_token', access);
@@ -18,9 +18,18 @@ export const authService = {
   },
 
   logout: async () => {
-    await storage.removeItem('access_token');
-    await storage.removeItem('refresh_token');
-    await storage.removeItem('guard_user');
+    try {
+      const refresh = await storage.getItem('refresh_token');
+      if (refresh) {
+        await api.post('/auth/logout/', { refresh });
+      }
+    } catch {
+      // Best-effort server logout
+    } finally {
+      await storage.removeItem('access_token');
+      await storage.removeItem('refresh_token');
+      await storage.removeItem('guard_user');
+    }
   },
 
   getStoredUser: async () => {
@@ -33,7 +42,7 @@ export const authService = {
   },
 
   getProfile: async () => {
-    const response = await api.get('/accounts/profile/');
+    const response = await api.get('/auth/me/');
     if (response.data) {
       await storage.setItem('guard_user', JSON.stringify(response.data));
     }

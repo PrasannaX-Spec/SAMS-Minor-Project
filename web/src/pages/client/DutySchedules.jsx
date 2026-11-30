@@ -82,15 +82,17 @@ const DutySchedules = () => {
                 </thead>
                 <tbody>
                   {schedules.map((schedule) => {
-                    const guardName = schedule.guard_name || schedule.guard?.user?.first_name
-                      ? `${schedule.guard.user.first_name} ${schedule.guard.user.last_name || ''} (${schedule.guard.badge_number})`
-                      : `Guard #${schedule.guard?.id || schedule.guard}`;
-                    const siteName = schedule.site_name || schedule.site?.name || `Site #${schedule.site?.id || schedule.site}`;
+                    const guardName =
+                      schedule.guard_name ||
+                      (schedule.guard?.user?.first_name
+                        ? `${schedule.guard.user.first_name} ${schedule.guard.user.last_name || ''}`.trim()
+                        : `Guard #${schedule.guard?.id || schedule.guard}`);
+                    const siteName = schedule.site_name || schedule.site?.site_name || schedule.site?.name || `Site #${schedule.site?.id || schedule.site}`;
 
                     return (
                       <tr key={schedule.id}>
                         <td><strong>{formatDate(schedule.duty_date)}</strong></td>
-                        <td>{formatTime(schedule.scheduled_start_time)} - {formatTime(schedule.scheduled_end_time)}</td>
+                        <td>{formatTime(schedule.start_time || schedule.scheduled_start_time)} - {formatTime(schedule.end_time || schedule.scheduled_end_time)}</td>
                         <td>{siteName}</td>
                         <td>{guardName}</td>
                         <td>

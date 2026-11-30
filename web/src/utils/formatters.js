@@ -27,7 +27,9 @@ export const formatDateTime = (dateTimeString) => {
 
 export const formatTime = (timeString) => {
   if (!timeString) return '-';
-  if (typeof timeString === 'string' && timeString.length === 5) return timeString;
+  if (typeof timeString === 'string' && timeString.length >= 5 && /^\d{2}:\d{2}/.test(timeString)) {
+    return timeString.slice(0, 5);
+  }
   const d = new Date(timeString);
   if (isNaN(d.getTime())) return timeString;
   return d.toLocaleTimeString('en-GB', {

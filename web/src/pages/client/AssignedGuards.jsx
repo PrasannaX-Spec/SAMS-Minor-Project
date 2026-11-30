@@ -57,7 +57,7 @@ const AssignedGuards = () => {
               <table className="table">
                 <thead>
                   <tr>
-                    <th>Badge #</th>
+                    <th>ID</th>
                     <th>Officer Name</th>
                     <th>Designated Site</th>
                     <th>Duty Status</th>
@@ -66,12 +66,12 @@ const AssignedGuards = () => {
                 </thead>
                 <tbody>
                   {guards.map((guard) => {
-                    const fullName = `${guard.user?.first_name || guard.first_name || ''} ${guard.user?.last_name || guard.last_name || ''}`.trim() || 'Officer';
-                    const siteName = guard.assigned_site_name || guard.site?.name || 'Multiple / Rotational';
+                    const fullName = guard.full_name || `${guard.user?.first_name || guard.first_name || ''} ${guard.user?.last_name || guard.last_name || ''}`.trim() || guard.username || 'Officer';
+                    const siteName = guard.site_name || guard.site?.site_name || guard.site?.name || 'Multiple / Rotational';
 
                     return (
                       <tr key={guard.id}>
-                        <td><strong>{guard.badge_number || `#${guard.id}`}</strong></td>
+                        <td><strong>#{guard.id}</strong></td>
                         <td>{fullName}</td>
                         <td>{siteName}</td>
                         <td>
@@ -98,24 +98,24 @@ const AssignedGuards = () => {
       {selectedGuard && (
         <Modal
           isOpen={isDetailOpen}
-          title={`Guard Profile: ${selectedGuard.badge_number || selectedGuard.id}`}
+          title={`Guard Profile: ${selectedGuard.full_name || `#${selectedGuard.id}`}`}
           onClose={() => setIsDetailOpen(false)}
         >
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', fontSize: '0.9rem' }}>
             <div>
               <span style={{ color: 'var(--text-muted)' }}>Officer Name:</span>
               <p style={{ fontWeight: 600 }}>
-                {`${selectedGuard.user?.first_name || selectedGuard.first_name || ''} ${selectedGuard.user?.last_name || selectedGuard.last_name || ''}`.trim() || '-'}
+                {selectedGuard.full_name || `${selectedGuard.user?.first_name || selectedGuard.first_name || ''} ${selectedGuard.user?.last_name || selectedGuard.last_name || ''}`.trim() || '-'}
               </p>
             </div>
             <div>
-              <span style={{ color: 'var(--text-muted)' }}>Badge Number:</span>
-              <p style={{ fontWeight: 600 }}>{selectedGuard.badge_number || '-'}</p>
+              <span style={{ color: 'var(--text-muted)' }}>Phone Number:</span>
+              <p style={{ fontWeight: 600 }}>{selectedGuard.phone_number || '-'}</p>
             </div>
             <div>
               <span style={{ color: 'var(--text-muted)' }}>Assigned Site:</span>
               <p style={{ fontWeight: 600 }}>
-                {selectedGuard.assigned_site_name || selectedGuard.site?.name || 'Assigned across company sites'}
+                {selectedGuard.site_name || selectedGuard.site?.site_name || selectedGuard.site?.name || 'Assigned across company sites'}
               </p>
             </div>
             <div>

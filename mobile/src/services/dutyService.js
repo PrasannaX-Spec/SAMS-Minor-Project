@@ -6,12 +6,12 @@ export const dutyService = {
    */
   getMyDuties: async (params = {}) => {
     // Backend filters to logged-in guard automatically or via params
-    const response = await api.get('/scheduling/', { params });
+    const response = await api.get('/schedules/', { params });
     return response.data;
   },
 
   getDutyById: async (id) => {
-    const response = await api.get(`/scheduling/${id}/`);
+    const response = await api.get(`/schedules/${id}/`);
     return response.data;
   },
 };

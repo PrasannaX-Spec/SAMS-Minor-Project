@@ -22,7 +22,7 @@ const SiteManagement = () => {
   // Form State
   const [formData, setFormData] = useState({
     client: '',
-    name: '',
+    site_name: '',
     address: '',
     latitude: '',
     longitude: '',
@@ -57,7 +57,7 @@ const SiteManagement = () => {
     setSelectedSite(null);
     setFormData({
       client: clients[0]?.id || '',
-      name: '',
+      site_name: '',
       address: '',
       latitude: '',
       longitude: '',
@@ -71,7 +71,7 @@ const SiteManagement = () => {
     setSelectedSite(site);
     setFormData({
       client: site.client?.id || site.client || '',
-      name: site.name || '',
+      site_name: site.site_name || site.name || '',
       address: site.address || '',
       latitude: site.latitude || '',
       longitude: site.longitude || '',
@@ -87,12 +87,13 @@ const SiteManagement = () => {
   };
 
   const handleDeactivate = async (site) => {
-    const confirmText = `Are you sure you want to deactivate Site "${site.name}"? Historical duty schedules and attendance logs will be preserved.`;
+    const label = site.site_name || site.name;
+    const confirmText = `Are you sure you want to deactivate Site "${label}"? Historical duty schedules and attendance logs will be preserved.`;
     if (!window.confirm(confirmText)) return;
 
     try {
       await siteService.deactivateSite(site.id);
-      setSuccess(`Site "${site.name}" successfully deactivated.`);
+      setSuccess(`Site "${label}" successfully deactivated.`);
       fetchData();
     } catch (err) {
       setError(extractApiError(err, 'Failed to deactivate site'));
@@ -190,7 +191,7 @@ const SiteManagement = () => {
                     const clientName = site.client_name || site.client?.company_name || `Client #${site.client}`;
                     return (
                       <tr key={site.id}>
-                        <td><strong>{site.name}</strong></td>
+                        <td><strong>{site.site_name || site.name}</strong></td>
                         <td>{clientName}</td>
                         <td>{site.address || '-'}</td>
                         <td>
@@ -239,7 +240,7 @@ const SiteManagement = () => {
       {/* Add / Edit Modal */}
       <Modal
         isOpen={isModalOpen}
-        title={selectedSite ? `Edit Site: ${selectedSite.name}` : 'Register Client Site'}
+        title={selectedSite ? `Edit Site: ${selectedSite.site_name || selectedSite.name}` : 'Register Client Site'}
         onClose={() => setIsModalOpen(false)}
       >
         <form onSubmit={handleFormSubmit}>
@@ -265,8 +266,8 @@ const SiteManagement = () => {
             <input
               type="text"
               className="form-control"
-              value={formData.name}
-              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+              value={formData.site_name}
+              onChange={(e) => setFormData({ ...formData, site_name: e.target.value })}
               placeholder="e.g. Headquarters - North Wing"
               required
             />
@@ -342,13 +343,13 @@ const SiteManagement = () => {
       {selectedSite && (
         <Modal
           isOpen={isDetailOpen}
-          title={`Site Details: ${selectedSite.name}`}
+          title={`Site Details: ${selectedSite.site_name || selectedSite.name}`}
           onClose={() => setIsDetailOpen(false)}
         >
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', fontSize: '0.9rem' }}>
             <div>
               <span style={{ color: 'var(--text-muted)' }}>Site Name:</span>
-              <p style={{ fontWeight: 600 }}>{selectedSite.name}</p>
+              <p style={{ fontWeight: 600 }}>{selectedSite.site_name || selectedSite.name}</p>
             </div>
             <div>
               <span style={{ color: 'var(--text-muted)' }}>Client:</span>

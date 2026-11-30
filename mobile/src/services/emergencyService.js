@@ -6,7 +6,7 @@ export const emergencyService = {
    * @param {Object} data { duty_schedule_id, site_id, latitude, longitude, description }
    */
   triggerEmergencyAlert: async ({ duty_schedule_id, site_id, latitude, longitude, description }) => {
-    const response = await api.post('/emergency/', {
+    const response = await api.post('/emergency-alerts/', {
       schedule: duty_schedule_id || null,
       site: site_id || null,
       latitude: latitude || null,
@@ -20,7 +20,7 @@ export const emergencyService = {
    * Get guard's submitted emergency alerts
    */
   getMyAlerts: async (params = {}) => {
-    const response = await api.get('/emergency/', { params });
+    const response = await api.get('/emergency-alerts/', { params });
     return response.data;
   },
 };

@@ -63,7 +63,7 @@ const DutyManagementScreen = ({ navigation }) => {
           <View style={styles.metaBlock}>
             <Text style={styles.metaLabel}>Shift Hours</Text>
             <Text style={styles.metaText}>
-              {formatTime(item.scheduled_start_time)} – {formatTime(item.scheduled_end_time)}
+              {formatTime(item.start_time || item.scheduled_start_time)} – {formatTime(item.end_time || item.scheduled_end_time)}
             </Text>
           </View>
         </View>

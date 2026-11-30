@@ -65,8 +65,8 @@ const ClientEmergencyAlerts = () => {
                 </thead>
                 <tbody>
                   {alerts.map((alert) => {
-                    const guardName = alert.guard_name || alert.guard?.badge_number || `Guard #${alert.guard?.id || alert.guard}`;
-                    const siteName = alert.site_name || alert.site?.name || `Site #${alert.site?.id || alert.site}`;
+                    const guardName = alert.guard_name || alert.guard?.full_name || `Guard #${alert.guard?.id || alert.guard}`;
+                    const siteName = alert.site_name || alert.site?.site_name || alert.site?.name || `Site #${alert.site?.id || alert.site}`;
 
                     return (
                       <tr key={alert.id} style={{ backgroundColor: alert.status === 'PENDING' ? '#fef2f2' : 'inherit' }}>

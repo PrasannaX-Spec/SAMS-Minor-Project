@@ -29,21 +29,21 @@ export const extractApiError = (error, fallbackMessage = 'An error occurred') =>
   if (error.response?.data) {
     const data = error.response.data;
     if (typeof data === 'string') return data;
-    if (data.detail) return data.detail;
+    const errObj = data.errors && typeof data.errors === 'object' ? data.errors : data;
+    if (errObj.detail) return errObj.detail;
+    if (errObj.non_field_errors) {
+      return Array.isArray(errObj.non_field_errors)
+        ? errObj.non_field_errors.join(' ')
+        : errObj.non_field_errors;
+    }
+    const firstKey = Object.keys(errObj).find((k) => !['success', 'message', 'data'].includes(k));
+    if (firstKey && Array.isArray(errObj[firstKey])) {
+      return `${firstKey}: ${errObj[firstKey].join(', ')}`;
+    }
+    if (firstKey && typeof errObj[firstKey] === 'string') {
+      return `${firstKey}: ${errObj[firstKey]}`;
+    }
     if (data.message) return data.message;
-    if (data.non_field_errors) {
-      return Array.isArray(data.non_field_errors)
-        ? data.non_field_errors.join(' ')
-        : data.non_field_errors;
-    }
-    // Field errors object { field: [error1, error2] }
-    const firstKey = Object.keys(data)[0];
-    if (firstKey && Array.isArray(data[firstKey])) {
-      return `${firstKey}: ${data[firstKey].join(', ')}`;
-    }
-    if (firstKey && typeof data[firstKey] === 'string') {
-      return `${firstKey}: ${data[firstKey]}`;
-    }
   }
   return error.message || fallbackMessage;
 };

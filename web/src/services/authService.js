@@ -2,8 +2,8 @@ import api from './api';
 
 export const authService = {
   login: async (credentials) => {
-    // credentials: { username (or email), password }
-    const response = await api.post('/accounts/login/', credentials);
+    // credentials: { username, password }
+    const response = await api.post('/auth/login/', credentials);
     const { access, refresh, user } = response.data;
     if (access) {
       localStorage.setItem('access_token', access);
@@ -18,6 +18,10 @@ export const authService = {
   },
 
   logout: () => {
+    const refresh = localStorage.getItem('refresh_token');
+    if (refresh) {
+      api.post('/auth/logout/', { refresh }).catch(() => {});
+    }
     localStorage.removeItem('access_token');
     localStorage.removeItem('refresh_token');
     localStorage.removeItem('user');
@@ -33,7 +37,7 @@ export const authService = {
   },
 
   getProfile: async () => {
-    const response = await api.get('/accounts/profile/');
+    const response = await api.get('/auth/me/');
     if (response.data) {
       localStorage.setItem('user', JSON.stringify(response.data));
     }

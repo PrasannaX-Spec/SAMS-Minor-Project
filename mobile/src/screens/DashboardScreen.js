@@ -66,8 +66,8 @@ const DashboardScreen = ({ navigation }) => {
     return <LoadingSpinner message="Checking today's duty assignment..." />;
   }
 
-  const guardName = user?.first_name ? `${user.first_name} ${user.last_name || ''}` : user?.username || 'Officer';
-  const badgeNumber = user?.badge_number || user?.username || 'SEC-OFFICER';
+  const guardName = user?.full_name || (user?.first_name ? `${user.first_name} ${user.last_name || ''}`.trim() : null) || user?.username || 'Officer';
+  const guardIdLabel = user?.username || 'SEC-OFFICER';
 
   return (
     <ScrollView
@@ -83,7 +83,7 @@ const DashboardScreen = ({ navigation }) => {
           </View>
           <View style={{ flex: 1, marginLeft: 14 }}>
             <Text style={styles.officerName}>{guardName}</Text>
-            <Text style={styles.officerBadge}>Badge: {badgeNumber}</Text>
+            <Text style={styles.officerBadge}>ID: {guardIdLabel}</Text>
             <View style={{ marginTop: 4 }}>
               <StatusBadge status={todayAttendance ? todayAttendance.status : 'OFF DUTY'} />
             </View>
@@ -110,7 +110,7 @@ const DashboardScreen = ({ navigation }) => {
       {activeDuty ? (
         <Card style={styles.dutyCard}>
           <View style={styles.dutyHeader}>
-            <Text style={styles.dutySite}>{activeDuty.site_name || activeDuty.site?.name || `Site #${activeDuty.site}`}</Text>
+            <Text style={styles.dutySite}>{activeDuty.site_name || activeDuty.site?.site_name || activeDuty.site?.name || `Site #${activeDuty.site}`}</Text>
             <StatusBadge status={activeDuty.status} />
           </View>
 
@@ -124,7 +124,7 @@ const DashboardScreen = ({ navigation }) => {
             <View style={styles.dutyMetaItem}>
               <Text style={styles.metaLabel}>Shift Window</Text>
               <Text style={styles.metaValue}>
-                {formatTime(activeDuty.scheduled_start_time)} - {formatTime(activeDuty.scheduled_end_time)}
+                {formatTime(activeDuty.start_time || activeDuty.scheduled_start_time)} - {formatTime(activeDuty.end_time || activeDuty.scheduled_end_time)}
               </Text>
             </View>
           </View>

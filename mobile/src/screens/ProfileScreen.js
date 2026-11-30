@@ -13,7 +13,7 @@ const ProfileScreen = () => {
     ]);
   };
 
-  const fullName = user?.first_name ? `${user.first_name} ${user.last_name || ''}`.trim() : user?.username || 'Guard Officer';
+  const fullName = user?.full_name || (user?.first_name ? `${user.first_name} ${user.last_name || ''}`.trim() : null) || user?.username || 'Guard Officer';
 
   return (
     <View style={styles.container}>
@@ -22,7 +22,7 @@ const ProfileScreen = () => {
           <Text style={styles.avatarText}>👮</Text>
         </View>
         <Text style={styles.nameText}>{fullName}</Text>
-        <Text style={styles.badgeText}>Badge: {user?.badge_number || user?.username || '-'}</Text>
+        <Text style={styles.badgeText}>ID: {user?.username || '-'}</Text>
 
         <View style={styles.divider} />
 

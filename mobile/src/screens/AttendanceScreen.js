@@ -158,9 +158,9 @@ const AttendanceScreen = ({ route }) => {
         <Text style={styles.cardHeaderTitle}>Shift Verification</Text>
         {activeDuty ? (
           <>
-            <Text style={styles.siteName}>{activeDuty.site_name || activeDuty.site?.name || `Site #${activeDuty.site}`}</Text>
+            <Text style={styles.siteName}>{activeDuty.site_name || activeDuty.site?.site_name || activeDuty.site?.name || `Site #${activeDuty.site}`}</Text>
             <Text style={styles.shiftDetails}>
-              Shift: {formatDate(activeDuty.duty_date)} ({activeDuty.scheduled_start_time?.slice(0, 5)} - {activeDuty.scheduled_end_time?.slice(0, 5)})
+              Shift: {formatDate(activeDuty.duty_date)} ({(activeDuty.start_time || activeDuty.scheduled_start_time)?.slice(0, 5)} - {(activeDuty.end_time || activeDuty.scheduled_end_time)?.slice(0, 5)})
             </Text>
           </>
         ) : (

@@ -108,7 +108,7 @@ const AttendanceView = () => {
               <option value="">All Guards</option>
               {guards.map((g) => (
                 <option key={g.id} value={g.id}>
-                  {g.badge_number} - {g.user?.first_name} {g.user?.last_name}
+                  {g.full_name || g.user?.username || `Guard #${g.id}`}
                 </option>
               ))}
             </select>
@@ -123,7 +123,7 @@ const AttendanceView = () => {
               <option value="">All Sites</option>
               {sites.map((s) => (
                 <option key={s.id} value={s.id}>
-                  {s.name}
+                  {s.site_name || s.name}
                 </option>
               ))}
             </select>
@@ -182,10 +182,8 @@ const AttendanceView = () => {
                 </thead>
                 <tbody>
                   {attendanceList.map((att) => {
-                    const guardName = att.guard_name || att.guard?.user?.first_name
-                      ? `${att.guard.user.first_name} ${att.guard.user.last_name || ''} (${att.guard.badge_number})`
-                      : `Guard #${att.guard?.id || att.guard}`;
-                    const siteName = att.site_name || att.schedule?.site?.name || `Site #${att.schedule?.site || '-'}`;
+                    const guardName = att.guard_name || att.guard?.full_name || `Guard #${att.guard?.id || att.guard}`;
+                    const siteName = att.site_name || att.schedule?.site?.site_name || att.schedule?.site?.name || `Site #${att.schedule?.site || '-'}`;
                     const dutyDate = att.schedule?.duty_date || att.date;
 
                     return (
@@ -238,13 +236,13 @@ const AttendanceView = () => {
             <div>
               <span style={{ color: 'var(--text-muted)' }}>Guard:</span>
               <p style={{ fontWeight: 600 }}>
-                {selectedRecord.guard_name || selectedRecord.guard?.badge_number || `Guard #${selectedRecord.guard}`}
+                {selectedRecord.guard_name || selectedRecord.guard?.full_name || `Guard #${selectedRecord.guard}`}
               </p>
             </div>
             <div>
               <span style={{ color: 'var(--text-muted)' }}>Site:</span>
               <p style={{ fontWeight: 600 }}>
-                {selectedRecord.site_name || selectedRecord.schedule?.site?.name || '-'}
+                {selectedRecord.site_name || selectedRecord.schedule?.site?.site_name || selectedRecord.schedule?.site?.name || '-'}
               </p>
             </div>
             <div>

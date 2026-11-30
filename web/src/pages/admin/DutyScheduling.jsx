@@ -28,8 +28,8 @@ const DutyScheduling = () => {
     client: '',
     site: '',
     duty_date: '',
-    scheduled_start_time: '08:00',
-    scheduled_end_time: '16:00',
+    start_time: '08:00',
+    end_time: '16:00',
   });
   const [submitting, setSubmitting] = useState(false);
 
@@ -96,8 +96,8 @@ const DutyScheduling = () => {
       client: firstClient,
       site: availableSites[0]?.id || '',
       duty_date: today,
-      scheduled_start_time: '08:00',
-      scheduled_end_time: '16:00',
+      start_time: '08:00',
+      end_time: '16:00',
     });
     setError('');
     setIsModalOpen(true);
@@ -110,8 +110,8 @@ const DutyScheduling = () => {
       client: schedule.client?.id || schedule.client || '',
       site: schedule.site?.id || schedule.site || '',
       duty_date: schedule.duty_date || '',
-      scheduled_start_time: schedule.scheduled_start_time?.slice(0, 5) || '08:00',
-      scheduled_end_time: schedule.scheduled_end_time?.slice(0, 5) || '16:00',
+      start_time: (schedule.start_time || schedule.scheduled_start_time)?.slice(0, 5) || '08:00',
+      end_time: (schedule.end_time || schedule.scheduled_end_time)?.slice(0, 5) || '16:00',
     });
     setError('');
     setIsModalOpen(true);
@@ -138,7 +138,7 @@ const DutyScheduling = () => {
     setError('');
     setSuccess('');
 
-    if (!isValidTimeRange(formData.scheduled_start_time, formData.scheduled_end_time)) {
+    if (!isValidTimeRange(formData.start_time, formData.end_time)) {
       setError('Invalid duty duration: Scheduled end time must be after scheduled start time.');
       return;
     }
@@ -201,7 +201,7 @@ const DutyScheduling = () => {
               <option value="">All Guards</option>
               {guards.map((g) => (
                 <option key={g.id} value={g.id}>
-                  {g.badge_number} - {g.user?.first_name} {g.user?.last_name}
+                  {g.full_name || g.username} ({g.username})
                 </option>
               ))}
             </select>
@@ -257,11 +257,13 @@ const DutyScheduling = () => {
                 </thead>
                 <tbody>
                   {schedules.map((schedule) => {
-                    const guardName = schedule.guard_name || schedule.guard?.user?.first_name 
-                      ? `${schedule.guard.user.first_name} ${schedule.guard.user.last_name || ''} (${schedule.guard.badge_number})`
-                      : `Guard #${schedule.guard?.id || schedule.guard}`;
+                    const guardName =
+                      schedule.guard_name ||
+                      (schedule.guard?.user?.first_name
+                        ? `${schedule.guard.user.first_name} ${schedule.guard.user.last_name || ''}`.trim()
+                        : `Guard #${schedule.guard?.id || schedule.guard}`);
                     const clientName = schedule.client_name || schedule.client?.company_name || `Client #${schedule.client?.id || schedule.client}`;
-                    const siteName = schedule.site_name || schedule.site?.name || `Site #${schedule.site?.id || schedule.site}`;
+                    const siteName = schedule.site_name || schedule.site?.site_name || schedule.site?.name || `Site #${schedule.site?.id || schedule.site}`;
                     const isCancelled = schedule.status === 'CANCELLED';
 
                     return (
@@ -269,7 +271,7 @@ const DutyScheduling = () => {
                         <td><strong>#{schedule.id}</strong></td>
                         <td>{formatDate(schedule.duty_date)}</td>
                         <td>
-                          {formatTime(schedule.scheduled_start_time)} - {formatTime(schedule.scheduled_end_time)}
+                          {formatTime(schedule.start_time || schedule.scheduled_start_time)} - {formatTime(schedule.end_time || schedule.scheduled_end_time)}
                         </td>
                         <td>{guardName}</td>
                         <td>{clientName}</td>
@@ -324,7 +326,7 @@ const DutyScheduling = () => {
               <option value="">Select an Active Guard</option>
               {guards.map((g) => (
                 <option key={g.id} value={g.id}>
-                  {g.badge_number} — {g.user?.first_name} {g.user?.last_name} ({g.user?.username})
+                  {g.full_name || g.username} ({g.username})
                 </option>
               ))}
             </select>
@@ -366,7 +368,7 @@ const DutyScheduling = () => {
               <option value="">Select a Site</option>
               {filteredSitesForClient.map((s) => (
                 <option key={s.id} value={s.id}>
-                  {s.name} ({s.address})
+                  {s.site_name || s.name} ({s.address})
                 </option>
               ))}
             </select>
@@ -392,8 +394,8 @@ const DutyScheduling = () => {
               <input
                 type="time"
                 className="form-control"
-                value={formData.scheduled_start_time}
-                onChange={(e) => setFormData({ ...formData, scheduled_start_time: e.target.value })}
+                value={formData.start_time}
+                onChange={(e) => setFormData({ ...formData, start_time: e.target.value })}
                 required
               />
             </div>
@@ -402,8 +404,8 @@ const DutyScheduling = () => {
               <input
                 type="time"
                 className="form-control"
-                value={formData.scheduled_end_time}
-                onChange={(e) => setFormData({ ...formData, scheduled_end_time: e.target.value })}
+                value={formData.end_time}
+                onChange={(e) => setFormData({ ...formData, end_time: e.target.value })}
                 required
               />
             </div>

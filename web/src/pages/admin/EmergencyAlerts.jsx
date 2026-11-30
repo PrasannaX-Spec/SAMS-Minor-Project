@@ -132,10 +132,12 @@ const EmergencyAlerts = () => {
                 </thead>
                 <tbody>
                   {alerts.map((alert) => {
-                    const guardName = alert.guard_name || alert.guard?.user?.first_name
-                      ? `${alert.guard.user.first_name} ${alert.guard.user.last_name || ''} (${alert.guard.badge_number})`
-                      : `Guard #${alert.guard?.id || alert.guard}`;
-                    const siteName = alert.site_name || alert.site?.name || `Site #${alert.site?.id || alert.site}`;
+                    const guardName =
+                      alert.guard_name ||
+                      (alert.guard?.user?.first_name
+                        ? `${alert.guard.user.first_name} ${alert.guard.user.last_name || ''}`.trim()
+                        : `Guard #${alert.guard?.id || alert.guard}`);
+                    const siteName = alert.site_name || alert.site?.site_name || alert.site?.name || `Site #${alert.site?.id || alert.site}`;
                     const clientName = alert.client_name || alert.site?.client?.company_name || '';
 
                     return (
@@ -191,7 +193,7 @@ const EmergencyAlerts = () => {
           onClose={() => setIsResponseModalOpen(false)}
         >
           <div style={{ marginBottom: '16px', background: '#f8fafc', padding: '12px', borderRadius: '6px' }}>
-            <p><strong>Guard:</strong> {selectedAlert.guard_name || selectedAlert.guard?.badge_number || `#${selectedAlert.guard}`}</p>
+            <p><strong>Guard:</strong> {selectedAlert.guard_name || selectedAlert.guard?.full_name || `#${selectedAlert.guard}`}</p>
             <p><strong>Site:</strong> {selectedAlert.site_name || selectedAlert.site?.name || '-'}</p>
             <p><strong>Time:</strong> {formatDateTime(selectedAlert.created_at || selectedAlert.timestamp)}</p>
             {selectedAlert.description && <p><strong>Note:</strong> {selectedAlert.description}</p>}

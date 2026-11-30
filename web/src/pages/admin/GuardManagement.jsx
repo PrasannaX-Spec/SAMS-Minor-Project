@@ -24,7 +24,7 @@ const GuardManagement = () => {
     password: '',
     first_name: '',
     last_name: '',
-    badge_number: '',
+    full_name: '',
     phone_number: '',
   });
   const [submitting, setSubmitting] = useState(false);
@@ -53,7 +53,7 @@ const GuardManagement = () => {
       password: '',
       first_name: '',
       last_name: '',
-      badge_number: '',
+      full_name: '',
       phone_number: '',
     });
     setError('');
@@ -68,7 +68,7 @@ const GuardManagement = () => {
       password: '', // optional on update
       first_name: guard.user?.first_name || guard.first_name || '',
       last_name: guard.user?.last_name || guard.last_name || '',
-      badge_number: guard.badge_number || '',
+      full_name: guard.full_name || '',
       phone_number: guard.phone_number || '',
     });
     setError('');
@@ -81,12 +81,13 @@ const GuardManagement = () => {
   };
 
   const handleDeactivate = async (guard) => {
-    const confirmText = `Are you sure you want to deactivate Guard "${guard.badge_number || guard.id}"? All historical attendance and duty records will be preserved.`;
+    const label = guard.full_name || guard.username || guard.id;
+    const confirmText = `Are you sure you want to deactivate Guard "${label}"? All historical attendance and duty records will be preserved.`;
     if (!window.confirm(confirmText)) return;
 
     try {
       await guardService.deactivateGuard(guard.id);
-      setSuccess(`Guard ${guard.badge_number || guard.id} successfully deactivated.`);
+      setSuccess(`Guard ${label} successfully deactivated.`);
       fetchGuards();
     } catch (err) {
       setError(extractApiError(err, 'Failed to deactivate guard'));
@@ -100,15 +101,23 @@ const GuardManagement = () => {
     setSuccess('');
 
     try {
+      const computedFullName =
+        formData.full_name.trim() || `${formData.first_name} ${formData.last_name}`.trim();
       if (selectedGuard) {
         // Update
-        const payload = { ...formData };
-        if (!payload.password) delete payload.password;
+        const payload = {
+          email: formData.email,
+          full_name: computedFullName,
+          phone_number: formData.phone_number,
+        };
         await guardService.updateGuard(selectedGuard.id, payload);
         setSuccess('Guard details updated successfully.');
       } else {
         // Create
-        await guardService.createGuard(formData);
+        await guardService.createGuard({
+          ...formData,
+          full_name: computedFullName,
+        });
         setSuccess('New guard registered successfully.');
       }
       setIsModalOpen(false);
@@ -149,7 +158,7 @@ const GuardManagement = () => {
               <table className="table">
                 <thead>
                   <tr>
-                    <th>Badge #</th>
+                    <th>ID</th>
                     <th>Full Name</th>
                     <th>Username</th>
                     <th>Phone</th>
@@ -160,11 +169,14 @@ const GuardManagement = () => {
                 </thead>
                 <tbody>
                   {guards.map((guard) => {
-                    const isActive = guard.is_active !== false && guard.user?.is_active !== false;
-                    const fullName = `${guard.user?.first_name || guard.first_name || ''} ${guard.user?.last_name || guard.last_name || ''}`.trim() || '-';
+                    const isActive = guard.is_active !== false && guard.user_is_active !== false;
+                    const fullName =
+                      guard.full_name ||
+                      `${guard.user?.first_name || guard.first_name || ''} ${guard.user?.last_name || guard.last_name || ''}`.trim() ||
+                      '-';
                     return (
                       <tr key={guard.id}>
-                        <td><strong>{guard.badge_number || `#${guard.id}`}</strong></td>
+                        <td><strong>#{guard.id}</strong></td>
                         <td>{fullName}</td>
                         <td>{guard.user?.username || guard.username}</td>
                         <td>{guard.phone_number || '-'}</td>
@@ -209,42 +221,42 @@ const GuardManagement = () => {
       {/* Add / Edit Modal */}
       <Modal
         isOpen={isModalOpen}
-        title={selectedGuard ? `Edit Guard: ${selectedGuard.badge_number || selectedGuard.id}` : 'Register New Security Guard'}
+        title={selectedGuard ? `Edit Guard: ${selectedGuard.full_name || selectedGuard.id}` : 'Register New Security Guard'}
         onClose={() => setIsModalOpen(false)}
       >
         <form onSubmit={handleFormSubmit}>
-          <div className="form-row">
-            <div className="form-group">
-              <label className="form-label">First Name *</label>
-              <input
-                type="text"
-                className="form-control"
-                value={formData.first_name}
-                onChange={(e) => setFormData({ ...formData, first_name: e.target.value })}
-                required
-              />
+          {!selectedGuard && (
+            <div className="form-row">
+              <div className="form-group">
+                <label className="form-label">First Name</label>
+                <input
+                  type="text"
+                  className="form-control"
+                  value={formData.first_name}
+                  onChange={(e) => setFormData({ ...formData, first_name: e.target.value })}
+                />
+              </div>
+              <div className="form-group">
+                <label className="form-label">Last Name</label>
+                <input
+                  type="text"
+                  className="form-control"
+                  value={formData.last_name}
+                  onChange={(e) => setFormData({ ...formData, last_name: e.target.value })}
+                />
+              </div>
             </div>
-            <div className="form-group">
-              <label className="form-label">Last Name *</label>
-              <input
-                type="text"
-                className="form-control"
-                value={formData.last_name}
-                onChange={(e) => setFormData({ ...formData, last_name: e.target.value })}
-                required
-              />
-            </div>
-          </div>
+          )}
 
           <div className="form-row">
             <div className="form-group">
-              <label className="form-label">Badge Number *</label>
+              <label className="form-label">Full Name *</label>
               <input
                 type="text"
                 className="form-control"
-                value={formData.badge_number}
-                onChange={(e) => setFormData({ ...formData, badge_number: e.target.value })}
-                placeholder="SEC-1001"
+                value={formData.full_name}
+                onChange={(e) => setFormData({ ...formData, full_name: e.target.value })}
+                placeholder="John Doe"
                 required
               />
             </div>
@@ -314,19 +326,21 @@ const GuardManagement = () => {
       {selectedGuard && (
         <Modal
           isOpen={isDetailOpen}
-          title={`Guard Profile: ${selectedGuard.badge_number || selectedGuard.id}`}
+          title={`Guard Profile: ${selectedGuard.full_name || selectedGuard.id}`}
           onClose={() => setIsDetailOpen(false)}
         >
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', fontSize: '0.9rem' }}>
             <div>
               <span style={{ color: 'var(--text-muted)' }}>Full Name:</span>
               <p style={{ fontWeight: 600 }}>
-                {`${selectedGuard.user?.first_name || selectedGuard.first_name || ''} ${selectedGuard.user?.last_name || selectedGuard.last_name || ''}`.trim() || '-'}
+                {selectedGuard.full_name ||
+                  `${selectedGuard.user?.first_name || selectedGuard.first_name || ''} ${selectedGuard.user?.last_name || selectedGuard.last_name || ''}`.trim() ||
+                  '-'}
               </p>
             </div>
             <div>
-              <span style={{ color: 'var(--text-muted)' }}>Badge Number:</span>
-              <p style={{ fontWeight: 600 }}>{selectedGuard.badge_number || '-'}</p>
+              <span style={{ color: 'var(--text-muted)' }}>Guard ID:</span>
+              <p style={{ fontWeight: 600 }}>#{selectedGuard.id}</p>
             </div>
             <div>
               <span style={{ color: 'var(--text-muted)' }}>Username:</span>

@@ -15,8 +15,8 @@
 | 4 | Backend Foundation (Django, Auth, Management, Scheduling) | `origin/khaleel` (`c91b85b`) | `develop` | Completed |
 | 5 | Operational Backend (Attendance, GPS, Emergency, Incidents, Requests, Notifications) | `origin/rj` (`da96d2f`) | `develop` | Completed |
 | 6 | Full Backend Verification (PostgreSQL migrate, server, tests) | `develop` | `develop` | Completed |
-| 7 | Frontend Web & Mobile (Admin, Client, Guard apps) | `origin/naaz` (`b8dae13`) | `develop` | Pending approval |
-| 8 | Complete Application Verification (10 E2E workflows) | `develop` | `develop` | Pending |
+| 7 | Frontend Web & Mobile (Admin, Client, Guard apps) | `origin/naaz` (`b8dae13`) | `develop` | Completed |
+| 8 | Complete Application Verification (10 E2E workflows) | `develop` | `develop` | Pending approval |
 | 9 | API Test Suite & Newman Automation (200 cases) | `origin/karthik-testing` | `develop` | Pending |
 | 10 | Functional, Integration & UI/E2E Testing | `origin/harsha-testing` | `develop` | Pending |
 | 11 | Final Bug Fixing & Regression Verification | `develop` | `develop` | Pending |
