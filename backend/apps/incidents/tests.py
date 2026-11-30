@@ -77,4 +77,7 @@ class IncidentAPITests(APITestCase):
         self.assertEqual(self.client.get('/api/v1/incidents/').data['data']['count'], 1)
         self.client.force_authenticate(user=self.client_b_user)
         self.assertEqual(self.client.get('/api/v1/incidents/').data['data']['count'], 0)
-        self.assertEqual(self.client.delete(f'/api/v1/incidents/{inc_id}/').status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(self.client.get(f'/api/v1/incidents/{inc_id}/').status_code, status.HTTP_404_NOT_FOUND)
+        self.assertEqual(self.client.post('/api/v1/incidents/', {'title': 'x', 'description': 'y'}).status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(self.client.post(f'/api/v1/incidents/{inc_id}/respond/', {'admin_response': 'x'}).status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(self.client.delete(f'/api/v1/incidents/{inc_id}/').status_code, status.HTTP_405_METHOD_NOT_ALLOWED)
