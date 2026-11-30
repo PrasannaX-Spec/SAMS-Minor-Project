@@ -34,7 +34,9 @@ def _extract_error_message(detail, default_message: str) -> str:
 
 def custom_exception_handler(exc, context):
     """Convert DRF, JWT, Django validation, and integrity errors to standard envelope."""
-    if isinstance(exc, DjangoValidationError):
+    if isinstance(exc, TokenError) and not isinstance(exc, InvalidToken):
+        exc = InvalidToken(str(exc))
+    elif isinstance(exc, DjangoValidationError):
         detail = exc.message_dict if hasattr(exc, 'message_dict') else {'non_field_errors': exc.messages}
         exc = ValidationError(detail=detail)
     elif isinstance(exc, ProtectedError):
