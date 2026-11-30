@@ -27,6 +27,8 @@ class NotificationViewSet(
     http_method_names = ['get', 'patch', 'post', 'head', 'options']
 
     def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False):
+            return Notification.objects.none()
         return Notification.objects.select_related('recipient').filter(recipient=self.request.user)
 
     def retrieve(self, request, *args, **kwargs):
