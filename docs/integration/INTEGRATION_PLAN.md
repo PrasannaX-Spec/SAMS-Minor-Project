@@ -13,8 +13,8 @@
 | 2 | Establish `develop` Branch | `main` (`e068d8c`) | `develop` | Completed |
 | 3 | Database Architecture & Integrity | `origin/prasanna` (`0a72f6a`) | `develop` | Completed |
 | 4 | Backend Foundation (Django, Auth, Management, Scheduling) | `origin/khaleel` (`c91b85b`) | `develop` | Completed |
-| 5 | Operational Backend (Attendance, GPS, Emergency, Incidents, Requests, Notifications) | `origin/rj` (`da96d2f`) | `develop` | Pending approval |
-| 6 | Full Backend Verification (PostgreSQL migrate, server, tests) | `develop` | `develop` | Pending |
+| 5 | Operational Backend (Attendance, GPS, Emergency, Incidents, Requests, Notifications) | `origin/rj` (`da96d2f`) | `develop` | Completed |
+| 6 | Full Backend Verification (PostgreSQL migrate, server, tests) | `develop` | `develop` | Pending approval |
 | 7 | Frontend Web & Mobile (Admin, Client, Guard apps) | `origin/naaz` (`b8dae13`) | `develop` | Pending |
 | 8 | Complete Application Verification (10 E2E workflows) | `develop` | `develop` | Pending |
 | 9 | API Test Suite & Newman Automation (200 cases) | `origin/karthik-testing` | `develop` | Pending |

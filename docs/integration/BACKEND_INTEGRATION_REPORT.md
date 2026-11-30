@@ -32,3 +32,29 @@
 - `python manage.py migrate` → Applied all 34 migrations (`OK`) to PostgreSQL `security_agency_db`.
 - `python manage.py test apps.accounts apps.clients apps.guards apps.sites apps.scheduling -v 2` → **20/20 tests passed (`OK`)** on PostgreSQL (`test_security_agency_db`).
 - `python manage.py runserver 127.0.0.1:8011 --noreload` + `GET http://127.0.0.1:8011/api/v1/health/` → Confirmed live HTTP startup (`200 OK`: `{"success":true,"message":"Service is healthy","data":{"status":"ok"}}`). *(Note: port `8000` on the local workstation already had an unrelated legacy Django process running, so `8011` was used for isolated verification.)*
+
+
+## Phase 5: RJ — Operational Backend (`origin/rj`)
+
+- **Source Branch:** `origin/rj` (`da96d2f`)
+- **Target Branch:** `develop`
+- **Integration Status:** Completed & Verified against PostgreSQL 18
+
+### 1. Files Added (65 files)
+- `backend/apps/attendance/` (models, GPS/attendance services, views, serializers, filters, admin, `mark_absent_duties` management command, tests, `0001_initial.py`, `0002_attendance_db_protection.py`)
+- `backend/apps/emergency/` (unified `EmergencyAlert` model, views, serializers, filters, admin, tests, `0001_initial.py`)
+- `backend/apps/incidents/` (`Incident` model, views, serializers, filters, admin, tests, `0001_initial.py`)
+- `backend/apps/requests/` (`Request` model, views, serializers, filters, admin, tests, `0001_initial.py`)
+- `backend/apps/notifications/` (`Notification` model, shared `BaseOperationalReportViewSet`, `respond_and_notify`, views, serializers, filters, admin, tests, `0001_initial.py`)
+- `docs/{ATTENDANCE_AND_GPS.md,OPERATIONAL_MODULES.md,RJ_API_CONTRACT.md}`
+
+### 2. Conflicts & Integration Fixes
+- **Git merge conflicts:** None (`git merge-tree` clean).
+- **PostgreSQL runtime fix (BUG-001):** Updated `select_for_update(..., of=('self',))` in `apps/notifications/services.py` and `apps/attendance/services.py` to prevent PostgreSQL `NotSupportedError` on nullable outer joins.
+
+### 3. Commands & Tests Executed
+- `python manage.py check` → `System check identified no issues (0 silenced).`
+- `python manage.py makemigrations --check --dry-run` → `No changes detected`
+- `python manage.py migrate` → Applied all 6 RJ migrations cleanly to PostgreSQL `security_agency_db`.
+- `psql` verification → Confirmed all 10 core application tables (`21` total tables) and both PostgreSQL triggers (`trg_protect_attendance`, `trg_prevent_attendance_delete`) on `attendance_attendance`.
+- `python manage.py test apps.attendance apps.emergency apps.incidents apps.requests apps.notifications -v 2` → **14/14 tests passed (`OK`)** on PostgreSQL (`test_security_agency_db`).

@@ -119,7 +119,7 @@ def perform_check_in(*, user, schedule_id: int, latitude, longitude) -> tuple[At
     lat_dec, lon_dec = validate_coordinates(latitude, longitude)
 
     schedule = (
-        DutySchedule.objects.select_for_update()
+        DutySchedule.objects.select_for_update(of=('self',))
         .select_related('guard', 'client', 'site')
         .filter(pk=schedule_id)
         .first()
@@ -207,7 +207,7 @@ def perform_check_out(
     guard = _get_active_guard(user)
     lat_dec, lon_dec = validate_coordinates(latitude, longitude)
 
-    qs = Attendance.objects.select_for_update().select_related('schedule', 'schedule__site', 'guard')
+    qs = Attendance.objects.select_for_update(of=('self',)).select_related('schedule', 'schedule__site', 'guard')
 
     if attendance_id is not None:
         attendance = qs.filter(pk=attendance_id).first()
@@ -279,7 +279,7 @@ def mark_absent_duties(*, as_of: datetime | None = None, dry_run: bool = False) 
     local_today = timezone.localtime(now).date()
 
     candidate_schedules = (
-        DutySchedule.objects.select_for_update(skip_locked=True)
+        DutySchedule.objects.select_for_update(skip_locked=True, of=('self',))
         .select_related('guard')
         .filter(
             status=ScheduleStatus.SCHEDULED,

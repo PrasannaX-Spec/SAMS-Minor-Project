@@ -85,7 +85,11 @@ def respond_and_notify(
     """
     Atomically update an operational record's Admin response & status and notify the Guard.
     """
-    instance = model_cls.objects.select_for_update().select_related('guard', 'guard__user', 'site').get(pk=instance_pk)
+    instance = (
+        model_cls.objects.select_for_update(of=('self',))
+        .select_related('guard', 'guard__user', 'site')
+        .get(pk=instance_pk)
+    )
 
     if instance.status == resolved_status and target_status != resolved_status:
         raise ValidationError({'status': 'Resolved records cannot be reverted to an earlier status.'})
