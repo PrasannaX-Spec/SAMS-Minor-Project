@@ -231,12 +231,12 @@ This document defines the complete PostgreSQL database schema for the Security A
 | `id` | `bigint` (auto) | NO | auto | PK | Primary key |
 | `guard_id` | `bigint` | NO | — | FK → `guards_guard(id)`, NOT NULL | Attending guard |
 | `schedule_id` | `bigint` | NO | — | FK → `scheduling_dutyschedule(id)`, UNIQUE, NOT NULL | Associated duty schedule |
-| `check_in_time` | `timestamptz` | NO | — | NOT NULL | Server-recorded check-in timestamp |
+| `check_in_time` | `timestamptz` | YES | `NULL` | Conditional NOT NULL (`PRESENT`/`LATE`) | Server-recorded check-in timestamp (NULL when `ABSENT`) |
 | `check_out_time` | `timestamptz` | YES | `NULL` | — | Server-recorded check-out timestamp |
-| `check_in_latitude` | `decimal(10,7)` | NO | — | NOT NULL | Check-in GPS latitude |
-| `check_in_longitude` | `decimal(10,7)` | NO | — | NOT NULL | Check-in GPS longitude |
-| `check_out_latitude` | `decimal(10,7)` | YES | `NULL` | — | Check-out GPS latitude |
-| `check_out_longitude` | `decimal(10,7)` | YES | `NULL` | — | Check-out GPS longitude |
+| `check_in_latitude` | `decimal(10,7)` | YES | `NULL` | Conditional NOT NULL (`PRESENT`/`LATE`), CHECK (-90 ≤ lat ≤ 90) | Check-in GPS latitude |
+| `check_in_longitude` | `decimal(10,7)` | YES | `NULL` | Conditional NOT NULL (`PRESENT`/`LATE`), CHECK (-180 ≤ lon ≤ 180) | Check-in GPS longitude |
+| `check_out_latitude` | `decimal(10,7)` | YES | `NULL` | CHECK (-90 ≤ lat ≤ 90) | Check-out GPS latitude |
+| `check_out_longitude` | `decimal(10,7)` | YES | `NULL` | CHECK (-180 ≤ lon ≤ 180) | Check-out GPS longitude |
 | `status` | `varchar(20)` | NO | `'PRESENT'` | NOT NULL, CHECK (status IN ('PRESENT','LATE','ABSENT')) | Attendance status |
 | `working_duration` | `interval` | YES | `NULL` | — | Calculated duration (check_out - check_in) |
 | `created_at` | `timestamptz` | NO | `now()` | NOT NULL | Record creation |
@@ -249,8 +249,10 @@ This document defines the complete PostgreSQL database schema for the Security A
 
 **Constraints:**
 - `UNIQUE(schedule_id)` — prevents duplicate attendance for the same duty
-- `CHECK (check_out_time IS NULL OR check_out_time > check_in_time)` — check-out must be after check-in
-- `CHECK (status IN ('PRESENT', 'LATE', 'ABSENT'))`
+- `CHECK (check_out_time IS NULL OR check_out_time > check_in_time)` (`chk_attendance_checkout_after_checkin`) — check-out must be after check-in
+- `CHECK (status IN ('PRESENT', 'LATE', 'ABSENT'))` (`chk_attendance_status`)
+- `chk_attendance_status_fields` — enforces NULL check-in/out/duration when `status = 'ABSENT'`, and NOT NULL `check_in_time`/`check_in_latitude`/`check_in_longitude` when `status IN ('PRESENT', 'LATE')`
+- Coordinate bounds CHECKs: `chk_att_checkin_lat`, `chk_att_checkin_lon`, `chk_att_checkout_lat`, `chk_att_checkout_lon`
 - Check-out coordinates are NULL until check-out occurs
 
 **Referential integrity:**

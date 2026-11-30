@@ -420,8 +420,8 @@ Implementation: Django queryset filtering in views, plus DRF permission classes.
 | | CHECK constraints | ✅ Required |
 | | NOT NULL constraints | ✅ Required |
 | | Indexes | ✅ Required |
-| | Trigger: prevent attendance modification | 🟡 Recommended |
-| | Trigger: prevent attendance deletion | 🟡 Recommended |
+| | Trigger: prevent attendance modification | ✅ Implemented (`attendance.0002_attendance_db_protection`) |
+| | Trigger: prevent attendance deletion | ✅ Implemented (`attendance.0002_attendance_db_protection`) |
 | **Application (Django)** | Model `clean()` validation | ✅ Required |
 | | Serializer validation | ✅ Required |
 | | DRF permission classes | ✅ Required |
