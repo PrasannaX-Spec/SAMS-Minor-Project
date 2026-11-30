@@ -37,5 +37,6 @@ All fixes were applied in the frontend (`web/src/` and `mobile/src/`) without al
 | **Guard** | `badge_number`, `assigned_site_name` | `full_name`, `phone_number`, `guard_name` | Replaced `badge_number` displays/filters with `full_name` / `guard_name` / `#id` across web admin/client pages and mobile screens (`GuardManagement.jsx`, `AttendanceView.jsx`, `EmergencyAlerts.jsx`, `IncidentManagement.jsx`, `RequestManagement.jsx`, `AssignedGuards.jsx`, `DashboardScreen.js`, `ProfileScreen.js`). |
 | **Site** | `name` | `site_name` | Updated `SiteManagement.jsx` form/payload and added `site_name` fallbacks across web & mobile views. |
 | **DutySchedule** | `scheduled_start_time`, `scheduled_end_time` | `start_time`, `end_time` | Updated `DutyScheduling.jsx`, `DutySchedules.jsx`, `AttendanceScreen.js`, `DashboardScreen.js`, and `DutyManagementScreen.js` to use `start_time`/`end_time` (with fallback). |
+| **Attendance Check-In/Out** | `duty_schedule` | `schedule_id` | Updated `mobile/src/services/attendanceService.js` to send `schedule_id` instead of `duty_schedule`. |
 | **Attendance Filter** | `date` query param | `duty_date` query param | Updated `AdminDashboard.jsx` to pass `duty_date`. |
 | **Time Formatting** | `HH:MM` (5 chars) regex | `HH:MM:SS` strings from Django `TimeField` | Updated `formatTime` in `web/src/utils/formatters.js` to handle `HH:MM:SS`. |

@@ -7,7 +7,7 @@ export const attendanceService = {
    */
   checkIn: async ({ duty_schedule_id, latitude, longitude }) => {
     const response = await api.post('/attendance/check-in/', {
-      duty_schedule: duty_schedule_id,
+      schedule_id: duty_schedule_id,
       latitude,
       longitude,
     });
@@ -20,7 +20,7 @@ export const attendanceService = {
    */
   checkOut: async ({ duty_schedule_id, attendance_id, latitude, longitude }) => {
     const response = await api.post('/attendance/check-out/', {
-      duty_schedule: duty_schedule_id,
+      schedule_id: duty_schedule_id,
       attendance_id,
       latitude,
       longitude,
