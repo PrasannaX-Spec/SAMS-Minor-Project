@@ -34,11 +34,21 @@ media/
 
 # Node / React / React Native
 node_modules/
+.pnp
+.pnp.js
+/web/build
+/web/dist
+/mobile/build
+/mobile/dist
+/mobile/.expo
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+pnpm-debug.log*
 .expo/
 .expo-shared/
+*.apk
+*.aab
 
 # IDEs & OS
 .vscode/
@@ -53,3 +63,7 @@ Thumbs.db
 .pytest_cache/
 htmlcov/
 .coverage
+
+# Local prompt / scratch docs
+naaz_prompt.txt
+Common File for Antigravity.docx
