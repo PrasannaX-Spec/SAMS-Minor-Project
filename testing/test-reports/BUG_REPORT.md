@@ -1,7 +1,7 @@
 # Bug Report — Security Agency Management System
 
 **Test Engineer:** Harsha (Engine 4 — Functional, Integration & E2E Testing)  
-**Branch Tested:** `harsha-testing` (synced with `origin/develop` at `e1abfce`)  
+**Branch Tested:** `harsha-testing` (merged `origin/develop` at `9daa71c`)  
 **Date:** 2026-12-01  
 
 *(Per Engine 4 rules, application source code was not modified; defects are documented below for the responsible owners.)*
@@ -14,17 +14,17 @@
 * **Responsible Developer:** Naaz (`naaz`, `web/`)
 * **Severity:** Medium (functional filter silently returns unfiltered results)
 * **Status:** Open
-* **Description:** `AttendanceView.jsx` (line 45) sets `params.date = dateFilter` when the Admin selects a date filter. However, the backend `AttendanceFilter` (`backend/apps/attendance/filters.py`) defines `duty_date`, `date_from`, and `date_to` — not `date`. `django-filter` silently ignores unknown query parameters, so filtering by date in the Admin Web UI returns all attendance records instead of records for the selected date.
+* **Description:** `AttendanceView.jsx` (line 46) sets `params.date = dateFilter` when the Admin selects a date filter. However, the backend `AttendanceFilter` (`backend/apps/attendance/filters.py`) defines `duty_date`, `date_from`, and `date_to` — not `date`. `django-filter` silently ignores unknown query parameters, so filtering by date in the Admin Web UI returns all attendance records instead of records for the selected date.
 * **Steps to Reproduce:**
   1. Log in to the Admin React Web portal (`http://localhost:3000/admin/attendance`).
   2. Select any date (e.g., `1999-01-01` with no records) in the **Filter by Date** input.
   3. Observe the network request `GET /api/v1/attendance/?date=1999-01-01`.
 * **Expected Result:** Only attendance records matching `duty_date = 1999-01-01` (`0` records) should be returned.
-* **Actual Result:** Live API verification (`INT-BUG-ATT-FILTER`) confirmed `GET /api/v1/attendance/?date=1999-01-01` returned `count: 6` (all records), whereas `GET /api/v1/attendance/?duty_date=1999-01-01` returned `count: 0`.
+* **Actual Result:** Live API verification (`INT-BUG-ATT-FILTER`) confirmed `GET /api/v1/attendance/?date=1999-01-01` returned `count: 11` (all records), whereas `GET /api/v1/attendance/?duty_date=1999-01-01` returned `count: 0`.
 * **Evidence:**
-  * `web/src/pages/admin/AttendanceView.jsx:45`: `if (dateFilter) params.date = dateFilter;`
+  * `web/src/pages/admin/AttendanceView.jsx:46`: `if (dateFilter) params.date = dateFilter;`
   * `backend/apps/attendance/filters.py:9,15`: `duty_date = django_filters.DateFilter(field_name='schedule__duty_date')`
-  * Live HTTP check `INT-BUG-ATT-FILTER`: `date_count=6, duty_date_count=0`
+  * Live HTTP check `INT-BUG-ATT-FILTER`: `date_count=11, duty_date_count=0`
 * **Recommended Fix:** Change `params.date = dateFilter` to `params.duty_date = dateFilter` in `web/src/pages/admin/AttendanceView.jsx` (matching `DutyScheduling.jsx:60`).
 
 ---

@@ -1,7 +1,7 @@
 # Integration Test Report — Security Agency Management System
 
 **Test Engineer:** Harsha (Engine 4 — Functional, Integration & E2E Testing)  
-**Branch:** `harsha-testing` (synced with `origin/develop` at `e1abfce`)  
+**Branch:** `harsha-testing` (merged `origin/develop` at `9daa71c`)  
 **Date:** 2026-12-01  
 
 ---
@@ -24,5 +24,5 @@
 | **Authentication ↔ Protected APIs** | Live JWT login (`ADMIN`, `CLIENT`, `GUARD`) + unauthenticated probe | **PASS** | Unauthenticated calls rejected with `401`; role permissions enforced across all 10 app prefixes |
 | **Scheduling ↔ Attendance** | Check-in against active vs cancelled schedule + schedule lock after attendance | **PASS** | Cancelled schedule check-in rejected (`400`); `DutySchedulingTests` confirms schedule edit/cancel blocked once attendance exists |
 | **Operational Modules ↔ Notifications** | Admin `/respond/` on Emergency Alert, Incident, Request | **PASS** | Atomically creates persistent `Notification` (`EMERGENCY_ALERT`, `INCIDENT`, `REQUEST`) for submitting Guard |
-| **React Web (`web/`) ↔ Django APIs** | `npm.cmd run build` + service/page contract audit | **PASS (1 Defect)** | Production build compiled (`main.85c1407f.js`, `main.ed814c61.css`); `web/src/services/api.js` unwraps `{success, message, data}` cleanly. **Defect `DEF-001`:** `AttendanceView.jsx:45` sends `params.date` instead of `params.duty_date` (verified live: `?date=1999-01-01` returned `6` unfiltered records while `?duty_date=1999-01-01` returned `0`) |
+| **React Web (`web/`) ↔ Django APIs** | `npm.cmd run build` + service/page contract audit | **PASS (1 Defect)** | Production build compiled (`main.af4bfdc1.js`, `main.cdb87ba9.css`); `web/src/services/api.js` unwraps `{success, message, data}` cleanly. **Defect `DEF-001`:** `AttendanceView.jsx:46` sends `params.date` instead of `params.duty_date` (verified live: `?date=1999-01-01` returned `11` unfiltered records while `?duty_date=1999-01-01` returned `0`) |
 | **React Native (`mobile/`) ↔ Django APIs** | Static service/screen audit (`mobile/src/services/*.js`, `mobile/src/screens/*.js`) | **PARTIAL (Runtime not run)** | `attendanceService.js` (`schedule_id`), `emergencyService.js` (`schedule`, `site`), `notificationService.js`, and `api.js` envelope unwrapping align with backend. **Defect `DEF-002`:** Unused helper `getActiveAttendance()` in `mobile/src/services/attendanceService.js:42-44` calls `/attendance/active/` which does not exist on backend. Expo runtime not executed on Windows CLI |

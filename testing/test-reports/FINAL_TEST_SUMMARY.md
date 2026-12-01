@@ -2,7 +2,7 @@
 
 **Test Engineer:** Harsha (Engine 4 — Functional, Integration & E2E Testing)  
 **Repository / Branch:** `https://github.com/PrasannaX-Spec/SGIMS-Minor-Project.git` — `harsha-testing`  
-**Baseline Tested:** `origin/develop` (`e1abfce`)  
+**Baseline Tested:** `origin/develop` (`9daa71c`)  
 **Date:** 2026-12-01  
 
 ---
@@ -14,12 +14,12 @@
 * **Backend & Database (Django 5.1.7 + DRF 3.15.2 + PostgreSQL 18):**
   * `python manage.py check` → **0 issues**.
   * `python manage.py makemigrations --check --dry-run` → **No changes detected**.
-  * `python manage.py test` across all 10 apps (`accounts`, `clients`, `guards`, `sites`, `scheduling`, `attendance`, `emergency`, `incidents`, `requests`, `notifications`) on PostgreSQL `test_security_agency_db` → **34/34 passed (`OK`)** in `93.818s`.
+  * `python manage.py test` across all 10 apps (`accounts`, `clients`, `guards`, `sites`, `scheduling`, `attendance`, `emergency`, `incidents`, `requests`, `notifications`) on PostgreSQL `test_security_agency_db` → **34/34 passed (`OK`)** in `98.833s`.
   * Live E2E, Attendance, RBAC & PostgreSQL trigger suite (`127.0.0.1:8015` + `security_agency_db`) → **26/26 passed**.
 * **Web Application (`web/`, React 18.2.0):**
-  * `npm.cmd install` → 1,299 packages installed.
-  * `npm.cmd run build` → **Compiled successfully** (`main.85c1407f.js` 90.45 kB gzip, `main.ed814c61.css` 2.44 kB gzip).
-  * 1 Medium UI filter defect (`DEF-001`) identified in `AttendanceView.jsx:45`.
+  * `npm.cmd install` → 1,301 packages audited.
+  * `npm.cmd run build` → **Compiled successfully** (`main.af4bfdc1.js` 93.43 kB gzip, `main.cdb87ba9.css` 2.43 kB gzip).
+  * 1 Medium UI filter defect (`DEF-001`) identified in `AttendanceView.jsx:46`.
 * **Mobile Application (`mobile/`, Expo ~50.0.0):**
   * Expo native/simulator runtime was **not executed** in this Windows CLI environment; static service/screen integration audit completed with 1 Low dead-code defect (`DEF-002`) noted.
 
@@ -42,12 +42,12 @@
 
 | ID | Severity | Owner | Summary |
 |---|---|---|---|
-| `DEF-001` | Medium | Naaz (`web/`) | `AttendanceView.jsx:45` sends `?date=` instead of `?duty_date=`, causing date filter to be ignored |
+| `DEF-001` | Medium | Naaz (`web/`) | `AttendanceView.jsx:46` sends `?date=` instead of `?duty_date=`, causing date filter to be ignored |
 | `DEF-002` | Low | Naaz (`mobile/`) | Unused `getActiveAttendance()` in `attendanceService.js:42-44` references non-existent `/attendance/active/` |
 
 ---
 
 ## 4. Recommended Next Steps Before Merging `develop` → `main`
-1. **Naaz:** Fix `DEF-001` (`params.duty_date = dateFilter` in `web/src/pages/admin/AttendanceView.jsx:45`) and remove/align `DEF-002` in `mobile/src/services/attendanceService.js`.
+1. **Naaz:** Fix `DEF-001` (`params.duty_date = dateFilter` in `web/src/pages/admin/AttendanceView.jsx:46`) and remove/align `DEF-002` in `mobile/src/services/attendanceService.js`.
 2. **Karthik:** Complete and execute the 200 Postman API test cases on `karthik-testing` and merge to `develop`.
 3. **Harsha:** Re-verify `DEF-001` in the Admin Web UI and run a live Expo Go / Android Emulator smoke pass on `mobile/` before final release sign-off.

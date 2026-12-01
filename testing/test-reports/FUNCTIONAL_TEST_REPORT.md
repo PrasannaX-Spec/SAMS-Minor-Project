@@ -1,7 +1,7 @@
 # Functional Test Report — Security Agency Management System
 
 **Test Engineer:** Harsha (Engine 4 — Functional, Integration & E2E Testing)  
-**Branch:** `harsha-testing` (synced with `origin/develop` at `e1abfce`)  
+**Branch:** `harsha-testing` (merged `origin/develop` at `9daa71c`)  
 **Date:** 2026-12-01  
 **Environment:** Python 3.14.3, Django 5.1.7, DRF 3.15.2, PostgreSQL 18 (`127.0.0.1:5432`), Node v24.14.0 (`web/` React 18.2.0, `mobile/` Expo ~50.0.0)  
 **Coordination Note:** Complements Karthik's 200 Postman API test cases without duplicating Postman collection requests.
@@ -12,9 +12,9 @@
 
 | Area | Automated / Live Checks Run | Passed | Failed | Notes |
 |---|---:|---:|---:|---|
-| Django Backend Test Suite (PostgreSQL `test_security_agency_db`) | 34 | 34 | 0 | Executed in `93.818s` across all 10 apps (`accounts`, `clients`, `guards`, `sites`, `scheduling`, `attendance`, `emergency`, `incidents`, `requests`, `notifications`) |
+| Django Backend Test Suite (PostgreSQL `test_security_agency_db`) | 34 | 34 | 0 | Executed in `98.833s` across all 10 apps (`accounts`, `clients`, `guards`, `sites`, `scheduling`, `attendance`, `emergency`, `incidents`, `requests`, `notifications`) |
 | Live Functional, Attendance & RBAC Checks (`127.0.0.1:8015`) | 17 | 17 | 0 | Verified against live PostgreSQL `security_agency_db` |
-| React Web (`web/`) Production Build & UI Inspection | 1 build + UI audit | 1 | 0 (1 UI filter defect logged) | `npm.cmd run build` compiled cleanly (`main.85c1407f.js`, `main.ed814c61.css`); `DEF-001` logged in `BUG_REPORT.md` |
+| React Web (`web/`) Production Build & UI Inspection | 1 build + UI audit | 1 | 0 (1 UI filter defect logged) | `npm.cmd run build` compiled cleanly (`main.af4bfdc1.js`, `main.cdb87ba9.css`); `DEF-001` logged in `BUG_REPORT.md` |
 | React Native (`mobile/`) UI & Service Audit | Static code audit | — | — | Expo native runtime not executed in Windows CLI; verified service/screen logic statically |
 
 ---
