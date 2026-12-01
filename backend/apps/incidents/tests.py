@@ -1,4 +1,4 @@
-from datetime import time
+from datetime import datetime, time, timedelta
 from decimal import Decimal
 
 from django.contrib.auth import get_user_model
@@ -39,19 +39,33 @@ class IncidentAPITests(APITestCase):
             client=self.client_a, site_name='Site A', address='Addr A',
             latitude=Decimal('12.9716000'), longitude=Decimal('77.5946000'), geofence_radius=Decimal('100.00')
         )
+        now_local = timezone.localtime()
+        start_dt = max(now_local - timedelta(minutes=30), now_local.replace(hour=0, minute=0, second=0, microsecond=0))
+        end_dt = min(now_local + timedelta(hours=2), now_local.replace(hour=23, minute=59, second=0, microsecond=0))
         DutySchedule.objects.create(
             guard=self.guard1, client=self.client_a, site=self.site_a,
-            duty_date=timezone.localdate(), start_time=time(9, 0), end_time=time(17, 0)
+            duty_date=now_local.date(), start_time=start_dt.time(), end_time=end_dt.time()
         )
 
     def test_incident_lifecycle_and_client_isolation(self):
         self.client.force_authenticate(user=self.guard_user1)
-        bad = self.client.post('/api/v1/incidents/', {'title': '   ', 'description': 'details'})
+        bad = self.client.post('/api/v1/incidents/', {'title': '   ', 'description': 'details', 'latitude': '12.9716000', 'longitude': '77.5946000'})
         self.assertEqual(bad.status_code, status.HTTP_400_BAD_REQUEST)
+
+        outside = self.client.post(
+            '/api/v1/incidents/',
+            {'title': 'Outside Geofence', 'description': 'Should fail.', 'latitude': '13.2000000', 'longitude': '77.9000000'},
+        )
+        self.assertEqual(outside.status_code, status.HTTP_400_BAD_REQUEST)
 
         res = self.client.post(
             '/api/v1/incidents/',
-            {'title': 'Broken Perimeter Light', 'description': 'Floodlight at east fence is out.'},
+            {
+                'title': 'Broken Perimeter Light',
+                'description': 'Floodlight at east fence is out.',
+                'latitude': '12.9716000',
+                'longitude': '77.5946000',
+            },
         )
         self.assertEqual(res.status_code, status.HTTP_201_CREATED)
         inc_id = res.data['data']['id']

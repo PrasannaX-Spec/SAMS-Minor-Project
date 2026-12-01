@@ -15,8 +15,8 @@ class Site(models.Model):
     )
     site_name = models.CharField(max_length=255)
     address = models.TextField()
-    latitude = models.DecimalField(max_digits=10, decimal_places=7)
-    longitude = models.DecimalField(max_digits=10, decimal_places=7)
+    latitude = models.DecimalField(max_digits=18, decimal_places=15)
+    longitude = models.DecimalField(max_digits=18, decimal_places=15)
     geofence_radius = models.DecimalField(
         max_digits=8,
         decimal_places=2,

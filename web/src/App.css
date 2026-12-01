@@ -84,7 +84,7 @@ body {
   background: #334155;
   color: #38bdf8;
   padding: 2px 8px;
-  border-radius: 9999px;
+  border-radius: 4px;
   font-weight: 600;
   text-transform: uppercase;
 }
@@ -202,7 +202,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  background-color: #0f172a;
   padding: 20px;
 }
 
@@ -428,11 +428,13 @@ body {
 
 /* Badges */
 .badge {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   padding: 3px 8px;
   font-size: 0.725rem;
   font-weight: 700;
-  border-radius: 9999px;
+  border-radius: 4px;
   text-transform: uppercase;
   letter-spacing: 0.025em;
 }

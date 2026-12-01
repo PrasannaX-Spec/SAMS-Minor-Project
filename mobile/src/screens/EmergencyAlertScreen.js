@@ -6,6 +6,7 @@ import {
   StyleSheet,
   TextInput,
   Alert,
+  Platform,
   TouchableOpacity,
   RefreshControl,
 } from 'react-native';
@@ -33,7 +34,8 @@ const EmergencyAlertScreen = ({ route }) => {
         const today = new Date().toISOString().split('T')[0];
         const duties = await dutyService.getMyDuties({ duty_date: today });
         const list = Array.isArray(duties) ? duties : duties.results || [];
-        if (list.length > 0) setActiveDuty(list[0]);
+        const scheduled = list.find((d) => d.status === 'SCHEDULED');
+        if (scheduled) setActiveDuty(scheduled);
       }
 
       const data = await emergencyService.getMyAlerts();
@@ -55,54 +57,81 @@ const EmergencyAlertScreen = ({ route }) => {
     fetchAlerts();
   };
 
+  const showMessage = (title, message) => {
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      window.alert(`${title}\n\n${message}`);
+    } else {
+      Alert.alert(title, message);
+    }
+  };
+
+  const dispatchEmergency = async () => {
+    setSubmitting(true);
+    setStatusMsg('Acquiring distress GPS coordinates...');
+    try {
+      let coords = null;
+      try {
+        coords = await getCurrentLocation();
+      } catch (locErr) {
+        showMessage(
+          'GPS Required',
+          locErr.message || 'Location permission and GPS are required to verify your duty geofence.'
+        );
+        setStatusMsg('');
+        setSubmitting(false);
+        return;
+      }
+
+      setStatusMsg('Transmitting distress signal to Agency Command...');
+
+      const result = await emergencyService.triggerEmergencyAlert({
+        duty_schedule_id: activeDuty?.id || null,
+        site_id: activeDuty?.site?.id || activeDuty?.site || null,
+        latitude: coords?.latitude || null,
+        longitude: coords?.longitude || null,
+        description: note.trim() || 'EMERGENCY DISTRESS TRIGGERED BY GUARD',
+      });
+
+      setStatusMsg('');
+      setNote('');
+      showMessage(
+        '🚨 Alert Dispatched',
+        `Emergency alert #${result.id} is now PENDING response from Agency Command. Stay safe and monitor directives below.`
+      );
+      fetchAlerts();
+    } catch (err) {
+      const apiErrors = err.response?.data?.errors;
+      const errorText = apiErrors && typeof apiErrors === 'object'
+        ? Object.entries(apiErrors)
+            .map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(', ') : v}`)
+            .join('\n')
+        : null;
+      const detail = errorText || err.response?.data?.detail || err.response?.data?.message || err.message;
+      showMessage('Transmission Error', detail || 'Failed to dispatch emergency alert.');
+      setStatusMsg('');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   const handleTriggerEmergency = async () => {
-    Alert.alert(
-      '🚨 TRIGGER EMERGENCY ALERT',
-      'Are you sure you want to broadcast an urgent distress alert to agency dispatch and the site client?',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'BROADCAST EMERGENCY',
-          style: 'destructive',
-          onPress: async () => {
-            setSubmitting(true);
-            setStatusMsg('Acquiring distress GPS coordinates...');
-            try {
-              let coords = null;
-              try {
-                coords = await getCurrentLocation();
-              } catch (locErr) {
-                console.warn('GPS unavailable for emergency, proceeding with site context:', locErr);
-              }
+    const confirmMsg =
+      'Are you sure you want to broadcast an urgent distress alert to agency dispatch and the site client?';
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      if (window.confirm(`🚨 TRIGGER EMERGENCY ALERT\n\n${confirmMsg}`)) {
+        await dispatchEmergency();
+      }
+      return;
+    }
 
-              setStatusMsg('Transmitting distress signal to Agency Command...');
-
-              const result = await emergencyService.triggerEmergencyAlert({
-                duty_schedule_id: activeDuty?.id || null,
-                site_id: activeDuty?.site?.id || activeDuty?.site || null,
-                latitude: coords?.latitude || null,
-                longitude: coords?.longitude || null,
-                description: note.trim() || 'EMERGENCY DISTRESS TRIGGERED BY GUARD',
-              });
-
-              setStatusMsg('');
-              setNote('');
-              Alert.alert(
-                '🚨 Alert Dispatched',
-                `Emergency alert #${result.id} is now PENDING response from Agency Command. Stay safe and monitor directives below.`
-              );
-              fetchAlerts();
-            } catch (err) {
-              const detail = err.response?.data?.detail || err.message;
-              Alert.alert('Transmission Error', detail || 'Failed to dispatch emergency alert.');
-              setStatusMsg('');
-            } finally {
-              setSubmitting(false);
-            }
-          },
-        },
-      ]
-    );
+    Alert.alert('🚨 TRIGGER EMERGENCY ALERT', confirmMsg, [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'BROADCAST EMERGENCY',
+        style: 'destructive',
+        onPress: dispatchEmergency,
+      },
+    ]);
   };
 
   if (loading) {

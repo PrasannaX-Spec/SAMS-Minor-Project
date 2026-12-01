@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { RefreshCw } from 'lucide-react';
 import Navbar from '../../components/Navbar';
 import { LoadingSpinner, EmptyState } from '../../components/UIComponents';
 import StatusBadge from '../../components/StatusBadge';
@@ -38,8 +39,8 @@ const ClientEmergencyAlerts = () => {
               Distress signals triggered by security personnel on your property, with verified agency dispatch directives.
             </p>
           </div>
-          <button className="btn btn-secondary btn-sm" onClick={fetchAlerts}>
-            🔄 Refresh Feed
+          <button className="btn btn-secondary btn-sm" onClick={fetchAlerts} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+            <RefreshCw size={14} /> Refresh Feed
           </button>
         </div>
 

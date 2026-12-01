@@ -21,6 +21,11 @@ export const setApiBaseUrl = (url) => {
 
 let isRefreshing = false;
 let failedQueue = [];
+let onAuthFailure = null;
+
+export const setOnAuthFailure = (callback) => {
+  onAuthFailure = callback;
+};
 
 const processQueue = (error, token = null) => {
   failedQueue.forEach((prom) => {
@@ -86,6 +91,7 @@ api.interceptors.response.use(
         await storage.removeItem('access_token');
         await storage.removeItem('refresh_token');
         await storage.removeItem('guard_user');
+        if (onAuthFailure) onAuthFailure();
         return Promise.reject(error);
       }
 
@@ -109,6 +115,7 @@ api.interceptors.response.use(
         await storage.removeItem('access_token');
         await storage.removeItem('refresh_token');
         await storage.removeItem('guard_user');
+        if (onAuthFailure) onAuthFailure();
         return Promise.reject(refreshErr);
       } finally {
         isRefreshing = false;

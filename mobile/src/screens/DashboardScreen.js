@@ -32,16 +32,22 @@ const DashboardScreen = ({ navigation }) => {
       const duties = dutiesRes.status === 'fulfilled' ? (dutiesRes.value.results || dutiesRes.value) : [];
       const attendance = attendanceRes.status === 'fulfilled' ? (attendanceRes.value.results || attendanceRes.value) : [];
 
+      let selectedDuty = null;
       if (Array.isArray(duties) && duties.length > 0) {
-        // Pick the nearest or first non-cancelled duty
-        const validDuty = duties.find((d) => d.status !== 'CANCELLED') || duties[0];
-        setActiveDuty(validDuty);
+        selectedDuty =
+          duties.find((d) => d.status === 'SCHEDULED') ||
+          duties.find((d) => d.status !== 'CANCELLED') ||
+          duties[0];
+        setActiveDuty(selectedDuty);
       } else {
         setActiveDuty(null);
       }
 
-      if (Array.isArray(attendance) && attendance.length > 0) {
-        setTodayAttendance(attendance[0]);
+      if (Array.isArray(attendance) && attendance.length > 0 && selectedDuty) {
+        const matchingAtt = attendance.find(
+          (a) => (a.schedule?.id || a.schedule) === selectedDuty.id
+        );
+        setTodayAttendance(matchingAtt || null);
       } else {
         setTodayAttendance(null);
       }

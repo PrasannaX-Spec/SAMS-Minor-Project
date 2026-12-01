@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from apps.notifications.services import resolve_guard_site_and_schedule
+from apps.notifications.services import validate_guard_active_duty_and_geofence
 from apps.requests.models import Request, RequestStatus
 
 
@@ -36,11 +36,14 @@ class RequestReadSerializer(serializers.ModelSerializer):
 
 
 class RequestCreateSerializer(serializers.ModelSerializer):
-    """Create serializer for Guard request submission."""
+    """Create serializer for Guard request submission with active duty & GPS geofence validation."""
+
+    latitude = serializers.DecimalField(max_digits=18, decimal_places=15, write_only=True)
+    longitude = serializers.DecimalField(max_digits=18, decimal_places=15, write_only=True)
 
     class Meta:
         model = Request
-        fields = ['site', 'schedule', 'title', 'description']
+        fields = ['site', 'schedule', 'title', 'description', 'latitude', 'longitude']
 
     def validate_title(self, value):
         cleaned = value.strip()
@@ -56,8 +59,12 @@ class RequestCreateSerializer(serializers.ModelSerializer):
 
     def validate(self, attrs):
         guard = self.context['guard']
-        resolved_site, resolved_schedule = resolve_guard_site_and_schedule(
+        lat = attrs.pop('latitude', None)
+        lon = attrs.pop('longitude', None)
+        resolved_site, resolved_schedule, _, _ = validate_guard_active_duty_and_geofence(
             guard,
+            latitude=lat,
+            longitude=lon,
             site=attrs.get('site'),
             schedule=attrs.get('schedule'),
         )

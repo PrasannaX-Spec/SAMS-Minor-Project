@@ -1,4 +1,5 @@
 import React from 'react';
+import { ClipboardList } from 'lucide-react';
 
 export const StatCard = ({ label, value, icon, onClick }) => {
   return (
@@ -7,7 +8,11 @@ export const StatCard = ({ label, value, icon, onClick }) => {
         <div className="stat-label">{label}</div>
         <div className="stat-value">{value ?? '-'}</div>
       </div>
-      {icon && <div style={{ fontSize: '1.8rem', opacity: 0.8 }}>{icon}</div>}
+      {icon && (
+        <div style={{ color: 'var(--primary)', opacity: 0.85, display: 'flex', alignItems: 'center' }}>
+          {icon}
+        </div>
+      )}
     </div>
   );
 };
@@ -26,7 +31,9 @@ export const LoadingSpinner = ({ message = 'Loading...' }) => {
 export const EmptyState = ({ title = 'No records found', message = 'There are no items to display at this time.' }) => {
   return (
     <div className="empty-state">
-      <div style={{ fontSize: '2.5rem', marginBottom: '8px' }}>📋</div>
+      <div style={{ marginBottom: '10px', color: 'var(--text-muted)', display: 'flex', justifyContent: 'center' }}>
+        <ClipboardList size={36} strokeWidth={1.5} />
+      </div>
       <div className="empty-state-title">{title}</div>
       <p>{message}</p>
     </div>

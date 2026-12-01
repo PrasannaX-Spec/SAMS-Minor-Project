@@ -1,7 +1,15 @@
+from datetime import timedelta
+
 from django.db import transaction
 from django.utils import timezone
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import PermissionDenied, ValidationError
 
+from apps.attendance.services import (
+    _schedule_window,
+    get_early_checkin_minutes,
+    validate_coordinates,
+    verify_site_geofence,
+)
 from apps.notifications.models import Notification, NotificationType
 from apps.scheduling.models import DutySchedule, ScheduleStatus
 
@@ -68,6 +76,78 @@ def resolve_guard_site_and_schedule(guard, *, site=None, schedule=None):
         return today_schedule.site, today_schedule
 
     return None, None
+
+
+def validate_guard_active_duty_and_geofence(guard, *, latitude, longitude, site=None, schedule=None):
+    """
+    Enforce active assigned duty (server time, non-cancelled, active site/client)
+    and GPS geofence validation for Guard operational submissions.
+    """
+    if not guard.is_active or not guard.user.is_active:
+        raise PermissionDenied('Active guard account is required.')
+
+    lat_dec, lon_dec = validate_coordinates(latitude, longitude)
+
+    now = timezone.now()
+    local_today = timezone.localtime(now).date()
+    early_window = timedelta(minutes=get_early_checkin_minutes())
+
+    resolved_schedule = None
+
+    if schedule is not None:
+        if schedule.guard_id != guard.id:
+            raise PermissionDenied('Selected duty schedule does not belong to you.')
+        if schedule.status == ScheduleStatus.CANCELLED:
+            raise ValidationError({'schedule': 'Cannot submit operational activity for a cancelled duty schedule.'})
+        if schedule.status == ScheduleStatus.COMPLETED:
+            raise ValidationError({'schedule': 'Cannot submit operational activity for a completed duty schedule.'})
+        if not schedule.site.is_active or not schedule.client.is_active:
+            raise ValidationError({'schedule': 'Assigned site or client is inactive.'})
+        if site is not None and schedule.site_id != site.id:
+            raise ValidationError({'site': 'Selected site does not match the selected duty schedule.'})
+        if schedule.duty_date != local_today:
+            raise ValidationError({'schedule': f'Duty schedule is for {schedule.duty_date}, not today ({local_today}).'})
+
+        start_dt, end_dt = _schedule_window(schedule)
+        if now < start_dt - early_window:
+            raise ValidationError({'schedule': 'Duty shift has not started yet.'})
+        if now > end_dt:
+            raise ValidationError({'schedule': 'Duty shift has already ended.'})
+        resolved_schedule = schedule
+    else:
+        qs = DutySchedule.objects.select_related('site', 'client').filter(
+            guard=guard,
+            duty_date=local_today,
+            status=ScheduleStatus.SCHEDULED,
+            site__is_active=True,
+            client__is_active=True,
+        )
+        if site is not None:
+            qs = qs.filter(site=site)
+
+        for candidate in qs.order_by('start_time'):
+            start_dt, end_dt = _schedule_window(candidate)
+            if (start_dt - early_window) <= now <= end_dt:
+                resolved_schedule = candidate
+                break
+
+        if resolved_schedule is None:
+            if site is not None:
+                raise ValidationError({'site': 'You do not have an active assigned duty at this site right now.'})
+            raise ValidationError({'duty': 'You do not have an active assigned duty for the current date and time.'})
+
+    geofence = verify_site_geofence(resolved_schedule.site, lat_dec, lon_dec)
+    if not geofence.is_within_geofence:
+        raise ValidationError(
+            {
+                'geofence': (
+                    f'Outside assigned site geofence ({resolved_schedule.site.site_name}). '
+                    f'Distance is {geofence.distance_meters}m, allowed radius is {geofence.allowed_radius_meters}m.'
+                )
+            }
+        )
+
+    return resolved_schedule.site, resolved_schedule, lat_dec, lon_dec
 
 
 @transaction.atomic

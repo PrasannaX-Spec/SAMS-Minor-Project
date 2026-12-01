@@ -84,6 +84,15 @@ const TabNavigator = () => {
           tabBarIcon: ({ color }) => <Text style={{ fontSize: 18, color }}>🔔</Text>,
         }}
       />
+      <Tab.Screen
+        name="ProfileTab"
+        component={ProfileScreen}
+        options={{
+          title: 'Profile',
+          headerTitle: 'Guard Profile & Sign Out',
+          tabBarIcon: ({ color }) => <Text style={{ fontSize: 18, color }}>👤</Text>,
+        }}
+      />
     </Tab.Navigator>
   );
 };
