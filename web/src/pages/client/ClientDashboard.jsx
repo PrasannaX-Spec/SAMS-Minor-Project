@@ -1,5 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import {
+  AlertOctagon,
+  AlertTriangle,
+  Building2,
+  CalendarDays,
+  FileText,
+  Users,
+} from 'lucide-react';
 import Navbar from '../../components/Navbar';
 import { StatCard, LoadingSpinner, EmptyState } from '../../components/UIComponents';
 import StatusBadge from '../../components/StatusBadge';
@@ -97,36 +105,36 @@ const ClientDashboard = () => {
           <StatCard
             label="Monitored Sites"
             value={stats.mySitesCount}
-            icon="🏢"
+            icon={<Building2 size={24} />}
           />
           <StatCard
             label="Assigned Guards"
             value={stats.assignedGuardsCount}
-            icon="👮"
+            icon={<Users size={24} />}
             onClick={() => navigate('/client/guards')}
           />
           <StatCard
             label="Today's On-Duty Shifts"
             value={stats.todaySchedules}
-            icon="📅"
+            icon={<CalendarDays size={24} />}
             onClick={() => navigate('/client/schedules')}
           />
           <StatCard
             label="Active Emergency Alerts"
             value={stats.emergencyAlerts}
-            icon="🚨"
+            icon={<AlertOctagon size={24} />}
             onClick={() => navigate('/client/emergency')}
           />
           <StatCard
             label="Open Incidents"
             value={stats.openIncidents}
-            icon="⚠️"
+            icon={<AlertTriangle size={24} />}
             onClick={() => navigate('/client/incidents')}
           />
           <StatCard
             label="Active Requests"
             value={stats.openRequests}
-            icon="📝"
+            icon={<FileText size={24} />}
             onClick={() => navigate('/client/requests')}
           />
         </div>
@@ -135,7 +143,9 @@ const ClientDashboard = () => {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(420px, 1fr))', gap: '24px' }}>
           <div className="card">
             <div className="card-header">
-              <h2 className="card-title">🚨 Site Emergency Alerts</h2>
+              <h2 className="card-title" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                <AlertOctagon size={18} /> Site Emergency Alerts
+              </h2>
               <button className="btn btn-secondary btn-sm" onClick={() => navigate('/client/emergency')}>
                 View Alerts
               </button>
@@ -176,7 +186,9 @@ const ClientDashboard = () => {
 
           <div className="card">
             <div className="card-header">
-              <h2 className="card-title">⚠️ Facility Incidents</h2>
+              <h2 className="card-title" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                <AlertTriangle size={18} /> Facility Incidents
+              </h2>
               <button className="btn btn-secondary btn-sm" onClick={() => navigate('/client/incidents')}>
                 View All
               </button>

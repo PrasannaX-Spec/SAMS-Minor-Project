@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, Alert } from 'react-native';
+import { View, Text, StyleSheet, Alert, Platform } from 'react-native';
 import { useAuth } from '../hooks/useAuth';
 import { Card, CustomButton } from '../components/UIComponents';
 
@@ -7,6 +7,12 @@ const ProfileScreen = () => {
   const { user, logout } = useAuth();
 
   const handleLogout = () => {
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      if (window.confirm('Are you sure you want to log out of the Guard Application?')) {
+        logout();
+      }
+      return;
+    }
     Alert.alert('Sign Out', 'Are you sure you want to log out of the Guard Application?', [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Log Out', style: 'destructive', onPress: logout },

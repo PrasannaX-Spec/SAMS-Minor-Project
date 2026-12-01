@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { CheckCircle2, Lock } from 'lucide-react';
 import Navbar from '../../components/Navbar';
 import { LoadingSpinner, EmptyState, Modal } from '../../components/UIComponents';
 import StatusBadge from '../../components/StatusBadge';
@@ -80,8 +81,8 @@ const AttendanceView = () => {
               System-controlled immutable attendance logs. Timestamps, geofence validations, and status calculations are enforced server-side.
             </p>
           </div>
-          <div style={{ background: '#f1f5f9', padding: '6px 12px', borderRadius: '6px', fontSize: '0.8rem', color: '#475569' }}>
-            🔒 <strong>Read-Only Audit Trail:</strong> Manual edits & deletions disabled per security rules.
+          <div style={{ background: '#f1f5f9', padding: '6px 12px', borderRadius: '6px', fontSize: '0.8rem', color: '#475569', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+            <Lock size={14} /> <strong>Read-Only Audit Trail:</strong> Manual edits & deletions disabled per security rules.
           </div>
         </div>
 
@@ -201,7 +202,7 @@ const AttendanceView = () => {
                         <td>
                           {att.check_in_latitude && att.check_in_longitude ? (
                             <span className="badge badge-success" title={`Check-in: ${att.check_in_latitude}, ${att.check_in_longitude}`}>
-                              ✓ GPS Verified
+                              <CheckCircle2 size={12} /> GPS Verified
                             </span>
                           ) : (
                             <span className="badge badge-secondary">-</span>

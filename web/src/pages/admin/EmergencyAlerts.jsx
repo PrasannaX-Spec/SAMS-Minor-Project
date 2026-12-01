@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { RefreshCw } from 'lucide-react';
 import Navbar from '../../components/Navbar';
 import { LoadingSpinner, EmptyState, Modal } from '../../components/UIComponents';
 import StatusBadge from '../../components/StatusBadge';
@@ -75,7 +76,7 @@ const EmergencyAlerts = () => {
 
   return (
     <>
-      <Navbar title="🚨 Emergency Response Dispatch" />
+      <Navbar title="Emergency Response Dispatch" />
       <div className="content-body">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
           <div>
@@ -84,8 +85,12 @@ const EmergencyAlerts = () => {
               Real-time emergency distress signals submitted by security guards on site. Single response pipeline.
             </p>
           </div>
-          <button className="btn btn-secondary btn-sm" onClick={fetchAlerts}>
-            🔄 Refresh Alerts
+          <button
+            className="btn btn-secondary btn-sm"
+            onClick={fetchAlerts}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+          >
+            <RefreshCw size={14} /> Refresh Alerts
           </button>
         </div>
 
@@ -172,7 +177,7 @@ const EmergencyAlerts = () => {
                             className={`btn btn-sm ${alert.status === 'PENDING' ? 'btn-danger' : 'btn-secondary'}`}
                             onClick={() => openResponseModal(alert)}
                           >
-                            {alert.status === 'PENDING' ? '🚨 Respond' : 'Update'}
+                            {alert.status === 'PENDING' ? 'Respond' : 'Update'}
                           </button>
                         </td>
                       </tr>

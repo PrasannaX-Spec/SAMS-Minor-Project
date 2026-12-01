@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { Shield } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { extractApiError } from '../../utils/validators';
 
@@ -37,7 +38,9 @@ const AdminLogin = () => {
   return (
     <div className="auth-card">
       <div className="auth-header">
-        <h1 className="auth-title">🛡️ Admin Portal</h1>
+        <h1 className="auth-title" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+          <Shield size={22} /> Admin Portal
+        </h1>
         <p className="auth-subtitle">Security Agency Management System</p>
       </div>
 

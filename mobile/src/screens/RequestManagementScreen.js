@@ -6,12 +6,22 @@ import {
   StyleSheet,
   TextInput,
   Alert,
+  Platform,
   RefreshControl,
 } from 'react-native';
 import { requestService } from '../services/requestService';
 import { dutyService } from '../services/dutyService';
+import { useLocation } from '../hooks/useLocation';
 import { Card, StatusBadge, CustomButton, LoadingSpinner } from '../components/UIComponents';
 import { formatDateTime } from '../utils/formatters';
+
+const showMessage = (title, message) => {
+  if (Platform.OS === 'web' && typeof window !== 'undefined') {
+    window.alert(`${title}\n\n${message}`);
+  } else {
+    Alert.alert(title, message);
+  }
+};
 
 const RequestManagementScreen = ({ route }) => {
   const activeDutyFromRoute = route?.params?.activeDuty || null;
@@ -20,6 +30,7 @@ const RequestManagementScreen = ({ route }) => {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const { getCurrentLocation } = useLocation();
 
   // Form
   const [title, setTitle] = useState('');
@@ -31,7 +42,8 @@ const RequestManagementScreen = ({ route }) => {
         const today = new Date().toISOString().split('T')[0];
         const duties = await dutyService.getMyDuties({ duty_date: today });
         const list = Array.isArray(duties) ? duties : duties.results || [];
-        if (list.length > 0) setActiveDuty(list[0]);
+        const scheduled = list.find((d) => d.status === 'SCHEDULED');
+        if (scheduled) setActiveDuty(scheduled);
       }
 
       const data = await requestService.getMyRequests();
@@ -55,25 +67,45 @@ const RequestManagementScreen = ({ route }) => {
 
   const handleSubmit = async () => {
     if (!title.trim() || !description.trim()) {
-      Alert.alert('Incomplete Form', 'Please enter a request title and description.');
+      showMessage('Incomplete Form', 'Please enter a request title and description.');
       return;
     }
 
     setSubmitting(true);
     try {
+      let coords;
+      try {
+        coords = await getCurrentLocation();
+      } catch (locErr) {
+        showMessage(
+          'GPS Required',
+          locErr.message || 'Location permission and GPS are required to verify your duty geofence.'
+        );
+        return;
+      }
+
       await requestService.submitRequest({
         title: title.trim(),
         description: description.trim(),
         site_id: activeDuty?.site?.id || activeDuty?.site || null,
+        duty_schedule_id: activeDuty?.id || null,
+        latitude: coords.latitude,
+        longitude: coords.longitude,
       });
 
       setTitle('');
       setDescription('');
-      Alert.alert('Request Submitted', 'Your service / equipment request has been forwarded to administration.');
+      showMessage('Request Submitted', 'Your service / equipment request has been forwarded to administration.');
       fetchRequests();
     } catch (err) {
-      const detail = err.response?.data?.detail || err.message;
-      Alert.alert('Submission Error', detail || 'Failed to submit request.');
+      const apiErrors = err.response?.data?.errors;
+      const errorText = apiErrors && typeof apiErrors === 'object'
+        ? Object.entries(apiErrors)
+            .map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(', ') : v}`)
+            .join('\n')
+        : null;
+      const detail = errorText || err.response?.data?.detail || err.response?.data?.message || err.message;
+      showMessage('Submission Error', detail || 'Failed to submit request.');
     } finally {
       setSubmitting(false);
     }

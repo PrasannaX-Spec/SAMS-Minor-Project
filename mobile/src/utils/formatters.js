@@ -35,6 +35,14 @@ export const formatTime = (timeString) => {
   });
 };
 
+export const formatDuration = (durationString) => {
+  if (!durationString) return '-';
+  if (typeof durationString === 'string') {
+    return durationString.split('.')[0];
+  }
+  return String(durationString);
+};
+
 export const getStatusColors = (status) => {
   if (!status) return { bg: '#f1f5f9', text: '#475569' };
   const s = status.toUpperCase();

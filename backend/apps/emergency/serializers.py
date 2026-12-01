@@ -1,8 +1,7 @@
 from rest_framework import serializers
 
-from apps.attendance.services import validate_coordinates
 from apps.emergency.models import EmergencyAlert, EmergencyAlertStatus
-from apps.notifications.services import resolve_guard_site_and_schedule
+from apps.notifications.services import validate_guard_active_duty_and_geofence
 
 
 class EmergencyAlertReadSerializer(serializers.ModelSerializer):
@@ -48,20 +47,15 @@ class EmergencyAlertCreateSerializer(serializers.ModelSerializer):
 
     def validate(self, attrs):
         guard = self.context['guard']
-        lat = attrs.get('latitude')
-        lon = attrs.get('longitude')
-        if (lat is not None and lon is None) or (lon is not None and lat is None):
-            raise serializers.ValidationError({'coordinates': 'Provide both latitude and longitude together.'})
-        if lat is not None and lon is not None:
-            lat_dec, lon_dec = validate_coordinates(lat, lon)
-            attrs['latitude'] = lat_dec
-            attrs['longitude'] = lon_dec
-
-        resolved_site, resolved_schedule = resolve_guard_site_and_schedule(
+        resolved_site, resolved_schedule, lat_dec, lon_dec = validate_guard_active_duty_and_geofence(
             guard,
+            latitude=attrs.get('latitude'),
+            longitude=attrs.get('longitude'),
             site=attrs.get('site'),
             schedule=attrs.get('schedule'),
         )
+        attrs['latitude'] = lat_dec
+        attrs['longitude'] = lon_dec
         attrs['site'] = resolved_site
         attrs['schedule'] = resolved_schedule
         return attrs

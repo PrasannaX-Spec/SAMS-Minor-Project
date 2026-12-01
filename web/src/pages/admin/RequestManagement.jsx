@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { RefreshCw } from 'lucide-react';
 import Navbar from '../../components/Navbar';
 import { LoadingSpinner, EmptyState, Modal } from '../../components/UIComponents';
 import StatusBadge from '../../components/StatusBadge';
@@ -84,8 +85,8 @@ const RequestManagement = () => {
               Equipment, schedule adjustments, or site support requests raised by guards.
             </p>
           </div>
-          <button className="btn btn-secondary btn-sm" onClick={fetchRequests}>
-            🔄 Refresh
+          <button className="btn btn-secondary btn-sm" onClick={fetchRequests} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+            <RefreshCw size={14} /> Refresh
           </button>
         </div>
 

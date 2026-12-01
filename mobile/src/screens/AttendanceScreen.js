@@ -5,6 +5,7 @@ import {
   ScrollView,
   StyleSheet,
   Alert,
+  Platform,
   RefreshControl,
 } from 'react-native';
 import { attendanceService } from '../services/attendanceService';
@@ -12,6 +13,14 @@ import { dutyService } from '../services/dutyService';
 import { useLocation } from '../hooks/useLocation';
 import { Card, StatusBadge, CustomButton, LoadingSpinner } from '../components/UIComponents';
 import { formatDate, formatDateTime, formatDuration } from '../utils/formatters';
+
+const showMessage = (title, message) => {
+  if (Platform.OS === 'web' && typeof window !== 'undefined') {
+    window.alert(`${title}\n\n${message}`);
+  } else {
+    Alert.alert(title, message);
+  }
+};
 
 const AttendanceScreen = ({ route }) => {
   const dutyFromRoute = route?.params?.duty || null;
@@ -30,11 +39,14 @@ const AttendanceScreen = ({ route }) => {
     try {
       const today = new Date().toISOString().split('T')[0];
 
-      // If duty wasn't passed via route params, fetch today's assigned duty
+      // If duty wasn't passed via route params, fetch today's active SCHEDULED duty
       if (!activeDuty) {
         const dutiesData = await dutyService.getMyDuties({ duty_date: today });
         const list = Array.isArray(dutiesData) ? dutiesData : dutiesData.results || [];
-        const duty = list.find((d) => d.status !== 'CANCELLED') || list[0];
+        const duty =
+          list.find((d) => d.status === 'SCHEDULED') ||
+          list.find((d) => d.status !== 'CANCELLED') ||
+          list[0];
         if (duty) setActiveDuty(duty);
       }
 
@@ -65,12 +77,12 @@ const AttendanceScreen = ({ route }) => {
 
   const handleCheckIn = async () => {
     if (!activeDuty) {
-      Alert.alert('No Scheduled Duty', 'You do not have an active duty assigned to check in for.');
+      showMessage('No Scheduled Duty', 'You do not have an active duty assigned to check in for.');
       return;
     }
 
     if (activeDuty.status === 'CANCELLED') {
-      Alert.alert('Duty Cancelled', 'This duty has been cancelled by agency administration. Check-in is disabled.');
+      showMessage('Duty Cancelled', 'This duty has been cancelled by agency administration. Check-in is disabled.');
       return;
     }
 
@@ -90,15 +102,21 @@ const AttendanceScreen = ({ route }) => {
 
       setLocationStatus('');
       setCurrentAttendance(result);
-      Alert.alert(
+      showMessage(
         'Check-In Successful',
         `Backend validated your presence inside the site geofence. Status: ${result.status}`
       );
       loadAttendanceState();
     } catch (err) {
-      const detail = err.response?.data?.detail || err.response?.data?.message || err.message;
+      const apiErrors = err.response?.data?.errors;
+      const errorText = apiErrors && typeof apiErrors === 'object'
+        ? Object.entries(apiErrors)
+            .map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(', ') : v}`)
+            .join('\n')
+        : null;
+      const detail = errorText || err.response?.data?.detail || err.response?.data?.message || err.message;
       setErrorMsg(detail || 'Check-in validation failed.');
-      Alert.alert('Check-In Rejected', detail || 'You may be outside the site geofence radius or GPS is inaccurate.');
+      showMessage('Check-In Rejected', detail || 'You may be outside the site geofence radius or GPS is inaccurate.');
       setLocationStatus('');
     } finally {
       setSubmitting(false);
@@ -107,7 +125,7 @@ const AttendanceScreen = ({ route }) => {
 
   const handleCheckOut = async () => {
     if (!currentAttendance) {
-      Alert.alert('No Active Check-In', 'You must have an active check-in record to check out.');
+      showMessage('No Active Check-In', 'You must have an active check-in record to check out.');
       return;
     }
 
@@ -128,15 +146,21 @@ const AttendanceScreen = ({ route }) => {
 
       setLocationStatus('');
       setCurrentAttendance(null);
-      Alert.alert(
+      showMessage(
         'Check-Out Recorded',
         `Duty completed. Recorded working duration: ${result.working_duration || 'Saved'}`
       );
       loadAttendanceState();
     } catch (err) {
-      const detail = err.response?.data?.detail || err.response?.data?.message || err.message;
+      const apiErrors = err.response?.data?.errors;
+      const errorText = apiErrors && typeof apiErrors === 'object'
+        ? Object.entries(apiErrors)
+            .map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(', ') : v}`)
+            .join('\n')
+        : null;
+      const detail = errorText || err.response?.data?.detail || err.response?.data?.message || err.message;
       setErrorMsg(detail || 'Check-out validation failed.');
-      Alert.alert('Check-Out Rejected', detail || 'GPS verification failed for site geofence.');
+      showMessage('Check-Out Rejected', detail || 'GPS verification failed for site geofence.');
       setLocationStatus('');
     } finally {
       setSubmitting(false);

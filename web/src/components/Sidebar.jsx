@@ -1,5 +1,17 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
+import {
+  AlertOctagon,
+  AlertTriangle,
+  Building2,
+  CalendarDays,
+  Clock,
+  FileText,
+  LayoutDashboard,
+  MapPin,
+  Shield,
+  Users,
+} from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 
 const Sidebar = () => {
@@ -10,7 +22,10 @@ const Sidebar = () => {
     <aside className="sidebar">
       <div className="sidebar-header">
         <div className="sidebar-brand">
-          <span>🛡️ SGIMS</span>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+            <Shield size={18} />
+            SGIMS
+          </span>
           <span className="sidebar-role-badge">{role || 'PORTAL'}</span>
         </div>
       </div>
@@ -19,52 +34,52 @@ const Sidebar = () => {
         {isAdmin ? (
           <>
             <NavLink to="/admin/dashboard" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
-              <span>📊</span> Dashboard
+              <LayoutDashboard size={17} /> Dashboard
             </NavLink>
             <NavLink to="/admin/guards" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
-              <span>👮</span> Guards
+              <Users size={17} /> Guards
             </NavLink>
             <NavLink to="/admin/clients" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
-              <span>🏢</span> Clients
+              <Building2 size={17} /> Clients
             </NavLink>
             <NavLink to="/admin/sites" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
-              <span>📍</span> Sites
+              <MapPin size={17} /> Sites
             </NavLink>
             <NavLink to="/admin/schedules" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
-              <span>📅</span> Duty Schedules
+              <CalendarDays size={17} /> Duty Schedules
             </NavLink>
             <NavLink to="/admin/attendance" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
-              <span>⏱️</span> Attendance
+              <Clock size={17} /> Attendance
             </NavLink>
             <NavLink to="/admin/emergency" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
-              <span>🚨</span> Emergency Alerts
+              <AlertOctagon size={17} /> Emergency Alerts
             </NavLink>
             <NavLink to="/admin/incidents" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
-              <span>⚠️</span> Incidents
+              <AlertTriangle size={17} /> Incidents
             </NavLink>
             <NavLink to="/admin/requests" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
-              <span>📝</span> Requests
+              <FileText size={17} /> Requests
             </NavLink>
           </>
         ) : (
           <>
             <NavLink to="/client/dashboard" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
-              <span>📊</span> Overview
+              <LayoutDashboard size={17} /> Overview
             </NavLink>
             <NavLink to="/client/guards" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
-              <span>👮</span> Assigned Guards
+              <Users size={17} /> Assigned Guards
             </NavLink>
             <NavLink to="/client/schedules" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
-              <span>📅</span> Duty Schedules
+              <CalendarDays size={17} /> Duty Schedules
             </NavLink>
             <NavLink to="/client/emergency" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
-              <span>🚨</span> Emergency Alerts
+              <AlertOctagon size={17} /> Emergency Alerts
             </NavLink>
             <NavLink to="/client/incidents" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
-              <span>⚠️</span> Incident Monitoring
+              <AlertTriangle size={17} /> Incident Monitoring
             </NavLink>
             <NavLink to="/client/requests" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
-              <span>📝</span> Request Monitoring
+              <FileText size={17} /> Request Monitoring
             </NavLink>
           </>
         )}

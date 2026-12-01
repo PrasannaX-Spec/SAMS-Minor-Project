@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { RefreshCw } from 'lucide-react';
 import Navbar from '../../components/Navbar';
 import { LoadingSpinner, EmptyState, Modal } from '../../components/UIComponents';
 import StatusBadge from '../../components/StatusBadge';
@@ -84,8 +85,8 @@ const IncidentManagement = () => {
               Field incidents filed by on-duty guards across client properties.
             </p>
           </div>
-          <button className="btn btn-secondary btn-sm" onClick={fetchIncidents}>
-            🔄 Refresh
+          <button className="btn btn-secondary btn-sm" onClick={fetchIncidents} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+            <RefreshCw size={14} /> Refresh
           </button>
         </div>
 

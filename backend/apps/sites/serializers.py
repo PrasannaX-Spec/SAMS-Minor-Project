@@ -62,3 +62,16 @@ class SiteWriteSerializer(serializers.ModelSerializer):
         if not client.is_active or not client.user.is_active:
             raise serializers.ValidationError('Cannot associate a site with an inactive client.')
         return client
+
+    def validate(self, attrs):
+        client = attrs.get('client', getattr(self.instance, 'client', None))
+        site_name = attrs.get('site_name', getattr(self.instance, 'site_name', None))
+        if client and site_name:
+            cleaned_name = site_name.strip()
+            attrs['site_name'] = cleaned_name
+            qs = Site.objects.filter(client=client, site_name__iexact=cleaned_name)
+            if self.instance is not None:
+                qs = qs.exclude(pk=self.instance.pk)
+            if qs.exists():
+                raise serializers.ValidationError({'site_name': 'A site with this name already exists for this client.'})
+        return attrs

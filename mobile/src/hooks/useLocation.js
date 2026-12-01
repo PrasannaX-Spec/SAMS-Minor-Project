@@ -22,8 +22,8 @@ export const useLocation = () => {
           navigator.geolocation.getCurrentPosition(
             (pos) => {
               const locationData = {
-                latitude: pos.coords.latitude,
-                longitude: pos.coords.longitude,
+                latitude: Number(pos.coords.latitude.toFixed(6)),
+                longitude: Number(pos.coords.longitude.toFixed(6)),
                 accuracy: pos.coords.accuracy,
               };
               setCoords(locationData);
@@ -68,8 +68,8 @@ export const useLocation = () => {
       });
 
       const locationData = {
-        latitude: loc.coords.latitude,
-        longitude: loc.coords.longitude,
+        latitude: Number(loc.coords.latitude.toFixed(6)),
+        longitude: Number(loc.coords.longitude.toFixed(6)),
         accuracy: loc.coords.accuracy,
       };
 

@@ -1,4 +1,5 @@
 import React, { createContext, useState, useEffect, useCallback } from 'react';
+import { setOnAuthFailure } from '../services/api';
 import { authService } from '../services/authService';
 
 export const AuthContext = createContext(null);
@@ -13,6 +14,7 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   useEffect(() => {
+    setOnAuthFailure(() => setUser(null));
     const initAuth = async () => {
       try {
         const storedUser = await authService.getStoredUser();

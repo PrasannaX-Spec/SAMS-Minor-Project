@@ -1,5 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import {
+  AlertOctagon,
+  AlertTriangle,
+  CalendarDays,
+  CheckCircle2,
+  Clock,
+  FileText,
+  Users,
+} from 'lucide-react';
 import Navbar from '../../components/Navbar';
 import { StatCard, LoadingSpinner, EmptyState } from '../../components/UIComponents';
 import StatusBadge from '../../components/StatusBadge';
@@ -101,8 +110,9 @@ const AdminDashboard = () => {
             style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer' }}
             onClick={() => navigate('/admin/emergency')}
           >
-            <span>
-              🚨 <strong>Attention:</strong> There are {stats.pendingAlerts} unhandled emergency alert(s) requiring immediate action!
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+              <AlertOctagon size={18} />
+              <strong>Attention:</strong> There are {stats.pendingAlerts} unhandled emergency alert(s) requiring immediate action!
             </span>
             <button className="btn btn-sm btn-danger">View Emergency Alerts</button>
           </div>
@@ -113,43 +123,43 @@ const AdminDashboard = () => {
           <StatCard
             label="Total Security Guards"
             value={stats.totalGuards}
-            icon="👮"
+            icon={<Users size={24} />}
             onClick={() => navigate('/admin/guards')}
           />
           <StatCard
             label="Active Guards"
             value={stats.activeGuards}
-            icon="✅"
+            icon={<CheckCircle2 size={24} />}
             onClick={() => navigate('/admin/guards')}
           />
           <StatCard
             label="Today's Scheduled Duties"
             value={stats.scheduledDuties}
-            icon="📅"
+            icon={<CalendarDays size={24} />}
             onClick={() => navigate('/admin/schedules')}
           />
           <StatCard
             label="Today's Check-ins"
             value={stats.todayAttendance}
-            icon="⏱️"
+            icon={<Clock size={24} />}
             onClick={() => navigate('/admin/attendance')}
           />
           <StatCard
             label="Pending Emergency Alerts"
             value={stats.pendingAlerts}
-            icon="🚨"
+            icon={<AlertOctagon size={24} />}
             onClick={() => navigate('/admin/emergency')}
           />
           <StatCard
             label="Pending Incidents"
             value={stats.pendingIncidents}
-            icon="⚠️"
+            icon={<AlertTriangle size={24} />}
             onClick={() => navigate('/admin/incidents')}
           />
           <StatCard
             label="Pending Guard Requests"
             value={stats.pendingRequests}
-            icon="📝"
+            icon={<FileText size={24} />}
             onClick={() => navigate('/admin/requests')}
           />
         </div>
@@ -158,7 +168,9 @@ const AdminDashboard = () => {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(420px, 1fr))', gap: '24px' }}>
           <div className="card">
             <div className="card-header">
-              <h2 className="card-title">🚨 Active Emergency Alerts</h2>
+              <h2 className="card-title" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                <AlertOctagon size={18} /> Active Emergency Alerts
+              </h2>
               <button className="btn btn-secondary btn-sm" onClick={() => navigate('/admin/emergency')}>
                 View All
               </button>
@@ -204,7 +216,9 @@ const AdminDashboard = () => {
 
           <div className="card">
             <div className="card-header">
-              <h2 className="card-title">⚠️ Open Incident Reports</h2>
+              <h2 className="card-title" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                <AlertTriangle size={18} /> Open Incident Reports
+              </h2>
               <button className="btn btn-secondary btn-sm" onClick={() => navigate('/admin/incidents')}>
                 View All
               </button>
