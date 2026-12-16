@@ -158,7 +158,6 @@ const GuardManagement = () => {
               <table className="table">
                 <thead>
                   <tr>
-                    <th>ID</th>
                     <th>Full Name</th>
                     <th>Username</th>
                     <th>Phone</th>
@@ -176,7 +175,6 @@ const GuardManagement = () => {
                       '-';
                     return (
                       <tr key={guard.id}>
-                        <td><strong>#{guard.id}</strong></td>
                         <td>{fullName}</td>
                         <td>{guard.user?.username || guard.username}</td>
                         <td>{guard.phone_number || '-'}</td>

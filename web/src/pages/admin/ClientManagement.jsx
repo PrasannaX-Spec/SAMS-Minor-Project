@@ -24,7 +24,7 @@ const ClientManagement = () => {
     password: '',
     company_name: '',
     contact_person: '',
-    phone_number: '',
+    contact_phone: '',
     address: '',
   });
   const [submitting, setSubmitting] = useState(false);
@@ -53,7 +53,7 @@ const ClientManagement = () => {
       password: '',
       company_name: '',
       contact_person: '',
-      phone_number: '',
+      contact_phone: '',
       address: '',
     });
     setError('');
@@ -68,7 +68,7 @@ const ClientManagement = () => {
       password: '',
       company_name: client.company_name || '',
       contact_person: client.contact_person || '',
-      phone_number: client.phone_number || '',
+      contact_phone: client.contact_phone || client.phone_number || '',
       address: client.address || '',
     });
     setError('');
@@ -164,7 +164,7 @@ const ClientManagement = () => {
                         <td><strong>{client.company_name}</strong></td>
                         <td>{client.contact_person || '-'}</td>
                         <td>{client.user?.email || client.email}</td>
-                        <td>{client.phone_number || '-'}</td>
+                        <td>{client.contact_phone || client.phone_number || '-'}</td>
                         <td>
                           <StatusBadge status={isActive ? 'ACTIVE' : 'INACTIVE'} />
                         </td>
@@ -239,8 +239,8 @@ const ClientManagement = () => {
               <input
                 type="text"
                 className="form-control"
-                value={formData.phone_number}
-                onChange={(e) => setFormData({ ...formData, phone_number: e.target.value })}
+                value={formData.contact_phone}
+                onChange={(e) => setFormData({ ...formData, contact_phone: e.target.value })}
                 placeholder="+1 555-0188"
                 required
               />
@@ -333,7 +333,7 @@ const ClientManagement = () => {
             </div>
             <div>
               <span style={{ color: 'var(--text-muted)' }}>Phone:</span>
-              <p style={{ fontWeight: 600 }}>{selectedClient.phone_number || '-'}</p>
+              <p style={{ fontWeight: 600 }}>{selectedClient.contact_phone || selectedClient.phone_number || '-'}</p>
             </div>
             <div>
               <span style={{ color: 'var(--text-muted)' }}>Status:</span>
