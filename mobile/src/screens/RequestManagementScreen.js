@@ -8,6 +8,7 @@ import {
   Alert,
   Platform,
   RefreshControl,
+  DeviceEventEmitter,
 } from 'react-native';
 import { requestService } from '../services/requestService';
 import { dutyService } from '../services/dutyService';
@@ -58,6 +59,8 @@ const RequestManagementScreen = ({ route }) => {
 
   useEffect(() => {
     fetchRequests();
+    const sub = DeviceEventEmitter.addListener('SAMS_REFRESH', onRefresh);
+    return () => sub.remove();
   }, []);
 
   const onRefresh = () => {

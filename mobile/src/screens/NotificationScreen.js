@@ -6,6 +6,7 @@ import {
   StyleSheet,
   TouchableOpacity,
   RefreshControl,
+  DeviceEventEmitter,
 } from 'react-native';
 import { notificationService } from '../services/notificationService';
 import { Card, LoadingSpinner, EmptyState, CustomButton } from '../components/UIComponents';
@@ -30,6 +31,8 @@ const NotificationScreen = () => {
 
   useEffect(() => {
     fetchNotifications();
+    const sub = DeviceEventEmitter.addListener('SAMS_REFRESH', onRefresh);
+    return () => sub.remove();
   }, []);
 
   const onRefresh = () => {
@@ -122,7 +125,7 @@ const NotificationScreen = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f8fafc',
+    backgroundColor: '#f4f6f8',
   },
   topBar: {
     flexDirection: 'row',
@@ -130,19 +133,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingVertical: 10,
-    backgroundColor: '#eff6ff',
+    backgroundColor: '#ecfdf5',
     borderBottomWidth: 1,
-    borderBottomColor: '#dbeafe',
+    borderBottomColor: '#bbf7d0',
   },
   unreadCountText: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#1e40af',
+    color: '#14532d',
   },
   markAllReadText: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#2563eb',
+    color: '#14532d',
   },
   listContent: {
     padding: 16,
@@ -157,8 +160,8 @@ const styles = StyleSheet.create({
   },
   unreadNotif: {
     borderLeftWidth: 4,
-    borderLeftColor: '#2563eb',
-    backgroundColor: '#f8fafc',
+    borderLeftColor: '#14532d',
+    backgroundColor: '#f0fdf4',
   },
   notifHeader: {
     flexDirection: 'row',

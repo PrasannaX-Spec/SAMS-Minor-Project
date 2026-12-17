@@ -1,15 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-  AlertOctagon,
-  AlertTriangle,
-  Building2,
-  CalendarDays,
-  FileText,
-  Users,
-} from 'lucide-react';
+import { AlertOctagon, AlertTriangle, CalendarDays, Users } from 'lucide-react';
 import Navbar from '../../components/Navbar';
-import { StatCard, LoadingSpinner, EmptyState } from '../../components/UIComponents';
+import {
+  AnalyticsBarChart,
+  CompletionGauge,
+  EmptyState,
+  LoadingSpinner,
+  StatCard,
+} from '../../components/UIComponents';
 import StatusBadge from '../../components/StatusBadge';
 import { clientService } from '../../services/clientService';
 import { scheduleService } from '../../services/scheduleService';
@@ -17,6 +16,26 @@ import { emergencyService } from '../../services/emergencyService';
 import { incidentService } from '../../services/incidentService';
 import { requestService } from '../../services/requestService';
 import { formatDateTime } from '../../utils/formatters';
+
+const buildWeeklyScheduleBars = (allSchedules) => {
+  const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const now = new Date();
+  const bars = [];
+
+  for (let offset = 6; offset >= 0; offset -= 1) {
+    const d = new Date(now);
+    d.setDate(now.getDate() - offset);
+    const iso = d.toISOString().split('T')[0];
+    const count = allSchedules.filter(
+      (s) => s.duty_date === iso && s.status !== 'CANCELLED'
+    ).length;
+    bars.push({
+      label: dayNames[d.getDay()],
+      value: count,
+    });
+  }
+  return bars;
+};
 
 const ClientDashboard = () => {
   const navigate = useNavigate();
@@ -28,7 +47,10 @@ const ClientDashboard = () => {
     emergencyAlerts: 0,
     openIncidents: 0,
     openRequests: 0,
+    resolvedTotal: 0,
+    totalReports: 0,
   });
+  const [weeklyBars, setWeeklyBars] = useState([]);
   const [recentAlerts, setRecentAlerts] = useState([]);
   const [recentIncidents, setRecentIncidents] = useState([]);
 
@@ -38,38 +60,49 @@ const ClientDashboard = () => {
       try {
         const today = new Date().toISOString().split('T')[0];
 
-        // Client endpoints automatically scope to client's own records via backend authorization
         const [sitesRes, guardsRes, schedulesRes, alertsRes, incidentsRes, requestsRes] =
           await Promise.allSettled([
             clientService.getMySites(),
             clientService.getMyGuards(),
-            scheduleService.getSchedules({ duty_date: today }),
+            scheduleService.getSchedules(),
             emergencyService.getAlerts(),
             incidentService.getIncidents(),
             requestService.getRequests(),
           ]);
 
-        const sites = sitesRes.status === 'fulfilled' ? (sitesRes.value.results || sitesRes.value) : [];
-        const guards = guardsRes.status === 'fulfilled' ? (guardsRes.value.results || guardsRes.value) : [];
-        const schedules = schedulesRes.status === 'fulfilled' ? (schedulesRes.value.results || schedulesRes.value) : [];
-        const alerts = alertsRes.status === 'fulfilled' ? (alertsRes.value.results || alertsRes.value) : [];
-        const incidents = incidentsRes.status === 'fulfilled' ? (incidentsRes.value.results || incidentsRes.value) : [];
-        const requests = requestsRes.status === 'fulfilled' ? (requestsRes.value.results || requestsRes.value) : [];
+        const toList = (res) => {
+          if (res.status !== 'fulfilled') return [];
+          const val = res.value?.results || res.value;
+          return Array.isArray(val) ? val : [];
+        };
 
-        const alertList = Array.isArray(alerts) ? alerts : [];
-        const incidentList = Array.isArray(incidents) ? incidents : [];
+        const sites = toList(sitesRes);
+        const guards = toList(guardsRes);
+        const allSchedules = toList(schedulesRes);
+        const alerts = toList(alertsRes);
+        const incidents = toList(incidentsRes);
+        const requests = toList(requestsRes);
+
+        const todayShifts = allSchedules.filter(
+          (s) => s.duty_date === today && s.status !== 'CANCELLED'
+        );
+        const allReports = [...alerts, ...incidents, ...requests];
+        const resolvedCount = allReports.filter((r) => r.status === 'RESOLVED').length;
 
         setStats({
-          mySitesCount: Array.isArray(sites) ? sites.length : 0,
-          assignedGuardsCount: Array.isArray(guards) ? guards.length : 0,
-          todaySchedules: Array.isArray(schedules) ? schedules.length : 0,
-          emergencyAlerts: alertList.filter((a) => a.status !== 'RESOLVED').length,
-          openIncidents: incidentList.filter((i) => i.status !== 'RESOLVED').length,
-          openRequests: Array.isArray(requests) ? requests.filter((r) => r.status !== 'RESOLVED').length : 0,
+          mySitesCount: sites.length,
+          assignedGuardsCount: guards.length,
+          todaySchedules: todayShifts.length,
+          emergencyAlerts: alerts.filter((a) => a.status !== 'RESOLVED').length,
+          openIncidents: incidents.filter((i) => i.status !== 'RESOLVED').length,
+          openRequests: requests.filter((r) => r.status !== 'RESOLVED').length,
+          resolvedTotal: resolvedCount,
+          totalReports: allReports.length,
         });
 
-        setRecentAlerts(alertList.slice(0, 5));
-        setRecentIncidents(incidentList.slice(0, 5));
+        setWeeklyBars(buildWeeklyScheduleBars(allSchedules));
+        setRecentAlerts(alerts.slice(0, 5));
+        setRecentIncidents(incidents.slice(0, 5));
       } catch (err) {
         console.error('Error fetching client dashboard:', err);
       } finally {
@@ -83,68 +116,104 @@ const ClientDashboard = () => {
   if (loading) {
     return (
       <>
-        <Navbar title="Client Security Portal" />
+        <Navbar title="Facility Security Overview" />
         <LoadingSpinner message="Retrieving your site security telemetry..." />
       </>
     );
   }
 
+  const resolutionPct =
+    stats.totalReports > 0
+      ? Math.round((stats.resolvedTotal / stats.totalReports) * 100)
+      : 100;
+
   return (
     <>
       <Navbar title="Facility Security Overview" />
       <div className="content-body">
-        <div style={{ marginBottom: '24px' }}>
-          <h2 style={{ fontSize: '1.25rem', fontWeight: 700 }}>Client Security Center</h2>
-          <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem' }}>
-            Real-time status monitoring for your contracted physical facilities and security personnel.
-          </p>
+        <div className="dashboard-header">
+          <div>
+            <h1 className="dashboard-heading">Client Security Center</h1>
+            <p className="dashboard-subheading">
+              Real-time monitoring for your contracted sites, assigned guards, and incident logs.
+            </p>
+          </div>
+          <div className="dashboard-actions">
+            <button className="btn btn-primary" onClick={() => navigate('/client/schedules')}>
+              <CalendarDays size={16} />
+              View Schedules
+            </button>
+            <button className="btn btn-secondary" onClick={() => navigate('/client/guards')}>
+              <Users size={16} />
+              Assigned Guards
+            </button>
+          </div>
         </div>
 
         {/* Stats Grid */}
         <div className="stats-grid">
           <StatCard
+            variant="hero"
             label="Monitored Sites"
             value={stats.mySitesCount}
-            icon={<Building2 size={24} />}
+            subtitle="Active client locations"
           />
           <StatCard
             label="Assigned Guards"
             value={stats.assignedGuardsCount}
-            icon={<Users size={24} />}
+            subtitle="Deployed to your sites"
             onClick={() => navigate('/client/guards')}
           />
           <StatCard
             label="Today's On-Duty Shifts"
             value={stats.todaySchedules}
-            icon={<CalendarDays size={24} />}
+            subtitle="Scheduled today"
             onClick={() => navigate('/client/schedules')}
           />
           <StatCard
-            label="Active Emergency Alerts"
-            value={stats.emergencyAlerts}
-            icon={<AlertOctagon size={24} />}
+            label="Open Alerts & Incidents"
+            value={stats.emergencyAlerts + stats.openIncidents}
+            subtitle={`${stats.openRequests} open request(s)`}
             onClick={() => navigate('/client/emergency')}
-          />
-          <StatCard
-            label="Open Incidents"
-            value={stats.openIncidents}
-            icon={<AlertTriangle size={24} />}
-            onClick={() => navigate('/client/incidents')}
-          />
-          <StatCard
-            label="Active Requests"
-            value={stats.openRequests}
-            icon={<FileText size={24} />}
-            onClick={() => navigate('/client/requests')}
           />
         </div>
 
+        {/* Analytics Row */}
+        <div className="dashboard-grid-2">
+          <div className="card" style={{ marginBottom: 0 }}>
+            <div className="card-header">
+              <h2 className="card-title">Site Duty Coverage (Last 7 Days)</h2>
+              <button className="btn btn-secondary btn-sm" onClick={() => navigate('/client/schedules')}>
+                Full Schedule
+              </button>
+            </div>
+            <AnalyticsBarChart items={weeklyBars} />
+          </div>
+
+          <div className="card" style={{ marginBottom: 0 }}>
+            <div className="card-header">
+              <h2 className="card-title">Issue Resolution Rate</h2>
+              <button className="btn btn-secondary btn-sm" onClick={() => navigate('/client/incidents')}>
+                Incidents
+              </button>
+            </div>
+            <CompletionGauge
+              percentage={resolutionPct}
+              centerLabel="Resolved"
+              legend={[
+                { label: 'Resolved', value: stats.resolvedTotal, color: '#14532d' },
+                { label: 'Total Reports', value: stats.totalReports, color: '#10b981' },
+              ]}
+            />
+          </div>
+        </div>
+
         {/* Emergency & Incident monitoring widgets */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(420px, 1fr))', gap: '24px' }}>
-          <div className="card">
+        <div className="dashboard-grid-equal" style={{ marginTop: '24px' }}>
+          <div className="card" style={{ marginBottom: 0 }}>
             <div className="card-header">
               <h2 className="card-title" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-                <AlertOctagon size={18} /> Site Emergency Alerts
+                <AlertOctagon size={18} color="#dc2626" /> Site Emergency Alerts
               </h2>
               <button className="btn btn-secondary btn-sm" onClick={() => navigate('/client/emergency')}>
                 View Alerts
@@ -159,23 +228,17 @@ const ClientDashboard = () => {
                     <tr>
                       <th>Time</th>
                       <th>Site</th>
+                      <th>Guard</th>
                       <th>Status</th>
-                      <th>Agency Response</th>
                     </tr>
                   </thead>
                   <tbody>
                     {recentAlerts.map((alert) => (
                       <tr key={alert.id}>
-                        <td>{formatDateTime(alert.created_at || alert.timestamp)}</td>
-                        <td>{alert.site_name || alert.site?.name || `Site #${alert.site}`}</td>
+                        <td>{formatDateTime(alert.alert_timestamp || alert.created_at)}</td>
+                        <td style={{ fontWeight: 600 }}>{alert.site_name || '-'}</td>
+                        <td>{alert.guard_name || `Guard #${alert.guard}`}</td>
                         <td><StatusBadge status={alert.status} /></td>
-                        <td style={{ maxWidth: '180px' }}>
-                          {alert.admin_response ? (
-                            <span style={{ color: '#065f46', fontSize: '0.85rem' }}>{alert.admin_response}</span>
-                          ) : (
-                            <em style={{ color: 'var(--text-muted)' }}>Response in progress</em>
-                          )}
-                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -184,17 +247,17 @@ const ClientDashboard = () => {
             )}
           </div>
 
-          <div className="card">
+          <div className="card" style={{ marginBottom: 0 }}>
             <div className="card-header">
               <h2 className="card-title" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-                <AlertTriangle size={18} /> Facility Incidents
+                <AlertTriangle size={18} color="#d97706" /> Recent Incidents
               </h2>
               <button className="btn btn-secondary btn-sm" onClick={() => navigate('/client/incidents')}>
-                View All
+                View Incidents
               </button>
             </div>
             {recentIncidents.length === 0 ? (
-              <EmptyState title="No open incidents" message="No safety or security incidents logged." />
+              <EmptyState title="No incidents reported" message="No security incidents logged for your sites." />
             ) : (
               <div className="table-responsive">
                 <table className="table">
@@ -202,23 +265,17 @@ const ClientDashboard = () => {
                     <tr>
                       <th>Title</th>
                       <th>Site</th>
+                      <th>Reported</th>
                       <th>Status</th>
-                      <th>Agency Response</th>
                     </tr>
                   </thead>
                   <tbody>
                     {recentIncidents.map((inc) => (
                       <tr key={inc.id}>
-                        <td><strong>{inc.title}</strong></td>
-                        <td>{inc.site_name || inc.site?.name || '-'}</td>
+                        <td style={{ fontWeight: 600 }}>{inc.title}</td>
+                        <td>{inc.site_name || '-'}</td>
+                        <td>{formatDateTime(inc.incident_timestamp || inc.created_at)}</td>
                         <td><StatusBadge status={inc.status} /></td>
-                        <td style={{ maxWidth: '180px' }}>
-                          {inc.admin_response ? (
-                            <span style={{ color: '#065f46', fontSize: '0.85rem' }}>{inc.admin_response}</span>
-                          ) : (
-                            <em style={{ color: 'var(--text-muted)' }}>Under review</em>
-                          )}
-                        </td>
                       </tr>
                     ))}
                   </tbody>

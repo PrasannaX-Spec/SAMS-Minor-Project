@@ -26,5 +26,15 @@ export const REPORT_STATUS = {
   RESOLVED: 'RESOLVED',
 };
 
-// Default API Base URL (Android emulator: 10.0.2.2, Physical device: LAN IP, iOS simulator: localhost)
-export const DEFAULT_API_BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL || 'http://10.0.2.2:8000/api/v1';
+// Default API Base URL: on web, match the current browser host automatically so any Wi-Fi/hotspot IP works instantly
+const getDefaultApiBaseUrl = () => {
+  if (typeof window !== 'undefined' && window.location && window.location.hostname) {
+    const host = window.location.hostname;
+    if (!host.endsWith('.trycloudflare.com') && !host.endsWith('.loca.lt')) {
+      return `http://${host}:8000/api/v1`;
+    }
+  }
+  return process.env.EXPO_PUBLIC_API_BASE_URL || 'http://10.0.2.2:8000/api/v1';
+};
+
+export const DEFAULT_API_BASE_URL = getDefaultApiBaseUrl();

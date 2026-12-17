@@ -1,11 +1,12 @@
-import React from 'react';
-import { View, Text } from 'react-native';
+import React, { useRef } from 'react';
+import { DeviceEventEmitter, Text, TouchableOpacity, View } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 
 import { useAuth } from '../hooks/useAuth';
 import { LoadingSpinner } from '../components/UIComponents';
+import { RealtimeAlertBanner } from '../components/RealtimeAlertBanner';
 
 // Screens
 import LoginScreen from '../screens/LoginScreen';
@@ -21,23 +22,44 @@ import ProfileScreen from '../screens/ProfileScreen';
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
+const TabBackButton = ({ navigation }) => (
+  <TouchableOpacity
+    onPress={() => (navigation.canGoBack() ? navigation.goBack() : navigation.navigate('Home'))}
+    style={{ marginLeft: 14, paddingVertical: 6, paddingHorizontal: 10, borderRadius: 8, backgroundColor: '#f3f4f6' }}
+  >
+    <Text style={{ fontSize: 13, fontWeight: '700', color: '#14532d' }}>← Back</Text>
+  </TouchableOpacity>
+);
+
+const HeaderRefreshButton = () => (
+  <TouchableOpacity
+    onPress={() => DeviceEventEmitter.emit('SAMS_REFRESH')}
+    style={{ marginRight: 14, paddingVertical: 6, paddingHorizontal: 10, borderRadius: 8, backgroundColor: '#ecfdf5', borderWidth: 1, borderColor: '#bbf7d0' }}
+  >
+    <Text style={{ fontSize: 13, fontWeight: '700', color: '#14532d' }}>↻ Refresh</Text>
+  </TouchableOpacity>
+);
+
 const TabNavigator = () => {
   return (
     <Tab.Navigator
-      screenOptions={{
-        headerStyle: { backgroundColor: '#ffffff' },
-        headerTitleStyle: { fontWeight: '800', color: '#0f172a' },
+      screenOptions={({ navigation, route }) => ({
+        headerStyle: { backgroundColor: '#ffffff', elevation: 0, shadowOpacity: 0, borderBottomWidth: 1, borderBottomColor: '#e5e7eb' },
+        headerTitleStyle: { fontWeight: '800', color: '#111827', fontSize: 17 },
+        headerLeft: route.name !== 'Home' ? () => <TabBackButton navigation={navigation} /> : undefined,
+        headerRight: () => <HeaderRefreshButton />,
         tabBarStyle: {
-          backgroundColor: '#0f172a',
-          borderTopColor: '#1e293b',
-          height: 60,
+          backgroundColor: '#ffffff',
+          borderTopColor: '#e5e7eb',
+          borderTopWidth: 1,
+          height: 64,
           paddingBottom: 8,
           paddingTop: 8,
         },
-        tabBarActiveTintColor: '#38bdf8',
-        tabBarInactiveTintColor: '#94a3b8',
+        tabBarActiveTintColor: '#14532d',
+        tabBarInactiveTintColor: '#6b7280',
         tabBarLabelStyle: { fontSize: 11, fontWeight: '700' },
-      }}
+      })}
     >
       <Tab.Screen
         name="Home"
@@ -99,24 +121,46 @@ const TabNavigator = () => {
 
 export const AppNavigator = () => {
   const { isAuthenticated, loading } = useAuth();
+  const navRef = useRef(null);
 
   if (loading) {
     return (
-      <View style={{ flex: 1, backgroundColor: '#0f172a', justifyContent: 'center' }}>
+      <View style={{ flex: 1, backgroundColor: '#f4f6f8', justifyContent: 'center' }}>
         <LoadingSpinner message="Verifying guard session..." />
       </View>
     );
   }
 
   return (
-    <NavigationContainer>
-      <Stack.Navigator
-        screenOptions={{
-          headerStyle: { backgroundColor: '#ffffff' },
-          headerTitleStyle: { fontWeight: '800', color: '#0f172a' },
-          headerBackTitleVisible: false,
-        }}
-      >
+    <View style={{ flex: 1 }}>
+      {isAuthenticated && (
+        <RealtimeAlertBanner
+          onPressToast={() => {
+            if (navRef.current?.isReady()) {
+              navRef.current.navigate('MainTabs', { screen: 'Notifications' });
+            }
+          }}
+        />
+      )}
+      <NavigationContainer ref={navRef}>
+        <Stack.Navigator
+          screenOptions={({ navigation }) => ({
+            headerStyle: { backgroundColor: '#ffffff' },
+            headerTitleStyle: { fontWeight: '800', color: '#0f172a' },
+            headerBackTitleVisible: false,
+            headerRight: () => <HeaderRefreshButton />,
+            headerLeft: navigation.canGoBack()
+              ? () => (
+                  <TouchableOpacity
+                    onPress={() => navigation.goBack()}
+                    style={{ marginRight: 10, paddingVertical: 5, paddingHorizontal: 10, borderRadius: 8, backgroundColor: '#f3f4f6' }}
+                  >
+                    <Text style={{ fontSize: 13, fontWeight: '700', color: '#14532d' }}>← Back</Text>
+                  </TouchableOpacity>
+                )
+              : undefined,
+          })}
+        >
         {!isAuthenticated ? (
           <Stack.Screen
             name="Login"
@@ -149,5 +193,6 @@ export const AppNavigator = () => {
         )}
       </Stack.Navigator>
     </NavigationContainer>
+    </View>
   );
 };

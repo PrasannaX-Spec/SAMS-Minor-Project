@@ -8,6 +8,7 @@ import {
   Alert,
   Platform,
   RefreshControl,
+  DeviceEventEmitter,
 } from 'react-native';
 import { incidentService } from '../services/incidentService';
 import { dutyService } from '../services/dutyService';
@@ -58,6 +59,8 @@ const IncidentReportScreen = ({ route }) => {
 
   useEffect(() => {
     fetchIncidents();
+    const sub = DeviceEventEmitter.addListener('SAMS_REFRESH', onRefresh);
+    return () => sub.remove();
   }, []);
 
   const onRefresh = () => {

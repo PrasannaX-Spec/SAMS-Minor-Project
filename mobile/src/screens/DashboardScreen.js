@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   RefreshControl,
   Alert,
+  DeviceEventEmitter,
 } from 'react-native';
 import { useAuth } from '../hooks/useAuth';
 import { dutyService } from '../services/dutyService';
@@ -61,6 +62,8 @@ const DashboardScreen = ({ navigation }) => {
 
   useEffect(() => {
     loadDashboardData();
+    const sub = DeviceEventEmitter.addListener('SAMS_REFRESH', onRefresh);
+    return () => sub.remove();
   }, []);
 
   const onRefresh = () => {
@@ -204,16 +207,24 @@ const DashboardScreen = ({ navigation }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f8fafc',
+    backgroundColor: '#f4f6f8',
   },
   content: {
     padding: 18,
+    maxWidth: 640,
+    width: '100%',
+    alignSelf: 'center',
   },
   officerCard: {
-    backgroundColor: '#0f172a',
-    borderRadius: 14,
-    padding: 16,
+    backgroundColor: '#14532d',
+    borderRadius: 18,
+    padding: 18,
     marginBottom: 16,
+    shadowColor: '#14532d',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.22,
+    shadowRadius: 12,
+    elevation: 4,
   },
   officerRow: {
     flexDirection: 'row',
@@ -223,7 +234,7 @@ const styles = StyleSheet.create({
     width: 52,
     height: 52,
     borderRadius: 26,
-    backgroundColor: '#1e293b',
+    backgroundColor: 'rgba(255,255,255,0.16)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -237,7 +248,7 @@ const styles = StyleSheet.create({
   },
   officerBadge: {
     fontSize: 12,
-    color: '#94a3b8',
+    color: '#bbf7d0',
     marginTop: 2,
     fontWeight: '600',
   },
@@ -347,15 +358,15 @@ const styles = StyleSheet.create({
   },
   actionTile: {
     backgroundColor: '#ffffff',
-    borderRadius: 12,
+    borderRadius: 16,
     padding: 16,
     width: '48%',
     borderWidth: 1,
-    borderColor: '#e2e8f0',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 2,
+    borderColor: '#e5e7eb',
+    shadowColor: '#0f172a',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 6,
     elevation: 1,
   },
   tileIcon: {

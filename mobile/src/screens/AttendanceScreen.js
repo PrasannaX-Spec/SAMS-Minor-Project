@@ -7,6 +7,7 @@ import {
   Alert,
   Platform,
   RefreshControl,
+  DeviceEventEmitter,
 } from 'react-native';
 import { attendanceService } from '../services/attendanceService';
 import { dutyService } from '../services/dutyService';
@@ -68,6 +69,8 @@ const AttendanceScreen = ({ route }) => {
 
   useEffect(() => {
     loadAttendanceState();
+    const sub = DeviceEventEmitter.addListener('SAMS_REFRESH', onRefresh);
+    return () => sub.remove();
   }, []);
 
   const onRefresh = () => {
@@ -408,7 +411,7 @@ const styles = StyleSheet.create({
   durationText: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#2563eb',
+    color: '#14532d',
     marginTop: 6,
   },
 });

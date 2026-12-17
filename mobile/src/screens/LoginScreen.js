@@ -48,7 +48,7 @@ const LoginScreen = () => {
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <View style={styles.headerArea}>
           <Text style={styles.logoIcon}>🛡️</Text>
-          <Text style={styles.appTitle}>SGIMS Guard</Text>
+          <Text style={styles.appTitle}>SAMS Guard</Text>
           <Text style={styles.appSubtitle}>Security Field Duty Application</Text>
         </View>
 
@@ -105,7 +105,7 @@ const LoginScreen = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#0f172a',
+    backgroundColor: '#0f3f24',
   },
   scrollContent: {
     flexGrow: 1,

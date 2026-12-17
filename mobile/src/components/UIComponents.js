@@ -85,7 +85,7 @@ export const Header = ({ title, subtitle, rightElement }) => {
 export const LoadingSpinner = ({ message = 'Loading...' }) => {
   return (
     <View style={styles.centerContainer}>
-      <ActivityIndicator size="large" color="#2563eb" />
+      <ActivityIndicator size="large" color="#14532d" />
       <Text style={styles.spinnerText}>{message}</Text>
     </View>
   );
@@ -105,27 +105,27 @@ const styles = StyleSheet.create({
   btn: {
     paddingVertical: 14,
     paddingHorizontal: 20,
-    borderRadius: 10,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
     minHeight: 50,
   },
   btnPrimary: {
-    backgroundColor: '#2563eb',
+    backgroundColor: '#14532d',
   },
   btnSecondary: {
-    backgroundColor: '#e2e8f0',
+    backgroundColor: '#f1f5f9',
   },
   btnDanger: {
-    backgroundColor: '#ef4444',
+    backgroundColor: '#dc2626',
   },
   btnSuccess: {
-    backgroundColor: '#10b981',
+    backgroundColor: '#16a34a',
   },
   btnOutline: {
-    backgroundColor: 'transparent',
+    backgroundColor: '#ffffff',
     borderWidth: 1.5,
-    borderColor: '#cbd5e1',
+    borderColor: '#d1d5db',
   },
   btnDisabled: {
     opacity: 0.5,
@@ -151,16 +151,16 @@ const styles = StyleSheet.create({
   },
   card: {
     backgroundColor: '#ffffff',
-    borderRadius: 12,
-    padding: 16,
+    borderRadius: 16,
+    padding: 18,
     marginVertical: 6,
     borderWidth: 1,
-    borderColor: '#e2e8f0',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 2,
-    elevation: 1,
+    borderColor: '#e5e7eb',
+    shadowColor: '#0f172a',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
+    elevation: 2,
   },
   badge: {
     paddingHorizontal: 8,

@@ -6,6 +6,7 @@ import {
   StyleSheet,
   RefreshControl,
   TouchableOpacity,
+  DeviceEventEmitter,
 } from 'react-native';
 import { dutyService } from '../services/dutyService';
 import { Card, StatusBadge, LoadingSpinner, EmptyState } from '../components/UIComponents';
@@ -30,6 +31,8 @@ const DutyManagementScreen = ({ navigation }) => {
 
   useEffect(() => {
     fetchDuties();
+    const sub = DeviceEventEmitter.addListener('SAMS_REFRESH', onRefresh);
+    return () => sub.remove();
   }, []);
 
   const onRefresh = () => {
@@ -159,9 +162,9 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   actionButton: {
-    backgroundColor: '#2563eb',
-    borderRadius: 8,
-    paddingVertical: 10,
+    backgroundColor: '#14532d',
+    borderRadius: 12,
+    paddingVertical: 11,
     alignItems: 'center',
     marginTop: 4,
   },

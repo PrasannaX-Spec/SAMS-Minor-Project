@@ -38,10 +38,11 @@ const AdminLogin = () => {
   return (
     <div className="auth-card">
       <div className="auth-header">
-        <h1 className="auth-title" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
-          <Shield size={22} /> Admin Portal
-        </h1>
-        <p className="auth-subtitle">Security Agency Management System</p>
+        <div className="auth-logo-badge">
+          <Shield size={24} />
+        </div>
+        <h1 className="auth-title">Admin Portal</h1>
+        <p className="auth-subtitle">Security Guard Monitoring System</p>
       </div>
 
       {error && <div className="alert alert-danger">{error}</div>}
@@ -79,7 +80,7 @@ const AdminLogin = () => {
 
       <div style={{ marginTop: '24px', textAlign: 'center', fontSize: '0.85rem' }}>
         <span style={{ color: 'var(--text-muted)' }}>Are you a client? </span>
-        <Link to="/client/login" style={{ color: 'var(--primary)', fontWeight: 600 }}>
+        <Link to="/client/login" style={{ color: 'var(--primary)', fontWeight: 700, textDecoration: 'none' }}>
           Go to Client Portal
         </Link>
       </div>

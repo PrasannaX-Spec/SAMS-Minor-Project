@@ -38,9 +38,10 @@ const ClientLogin = () => {
   return (
     <div className="auth-card">
       <div className="auth-header">
-        <h1 className="auth-title" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
-          <Building2 size={22} /> Client Portal
-        </h1>
+        <div className="auth-logo-badge">
+          <Building2 size={24} />
+        </div>
+        <h1 className="auth-title">Client Portal</h1>
         <p className="auth-subtitle">Facility & Site Security Monitoring</p>
       </div>
 
@@ -79,7 +80,7 @@ const ClientLogin = () => {
 
       <div style={{ marginTop: '24px', textAlign: 'center', fontSize: '0.85rem' }}>
         <span style={{ color: 'var(--text-muted)' }}>Security Agency Staff? </span>
-        <Link to="/admin/login" style={{ color: 'var(--primary)', fontWeight: 600 }}>
+        <Link to="/admin/login" style={{ color: 'var(--primary)', fontWeight: 700, textDecoration: 'none' }}>
           Go to Admin Portal
         </Link>
       </div>

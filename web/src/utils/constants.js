@@ -42,5 +42,16 @@ export const NOTIFICATION_TYPE = {
   GENERAL: 'GENERAL',
 };
 
-// API Base URL
-export const API_BASE_URL = process.env.REACT_APP_API_BASE_URL || 'http://localhost:8000/api/v1';
+// API Base URL (auto-matches current browser hostname for LAN/hotspot access)
+const getWebApiBaseUrl = () => {
+  if (process.env.REACT_APP_API_BASE_URL) return process.env.REACT_APP_API_BASE_URL;
+  if (typeof window !== 'undefined' && window.location && window.location.hostname) {
+    const host = window.location.hostname;
+    if (!host.endsWith('.trycloudflare.com') && !host.endsWith('.loca.lt')) {
+      return `http://${host}:8000/api/v1`;
+    }
+  }
+  return 'http://localhost:8000/api/v1';
+};
+
+export const API_BASE_URL = getWebApiBaseUrl();

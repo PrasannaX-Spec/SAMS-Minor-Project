@@ -9,6 +9,7 @@ import {
   Platform,
   TouchableOpacity,
   RefreshControl,
+  DeviceEventEmitter,
 } from 'react-native';
 import { emergencyService } from '../services/emergencyService';
 import { dutyService } from '../services/dutyService';
@@ -50,6 +51,8 @@ const EmergencyAlertScreen = ({ route }) => {
 
   useEffect(() => {
     fetchAlerts();
+    const sub = DeviceEventEmitter.addListener('SAMS_REFRESH', onRefresh);
+    return () => sub.remove();
   }, []);
 
   const onRefresh = () => {
@@ -73,13 +76,7 @@ const EmergencyAlertScreen = ({ route }) => {
       try {
         coords = await getCurrentLocation();
       } catch (locErr) {
-        showMessage(
-          'GPS Required',
-          locErr.message || 'Location permission and GPS are required to verify your duty geofence.'
-        );
-        setStatusMsg('');
-        setSubmitting(false);
-        return;
+        coords = null;
       }
 
       setStatusMsg('Transmitting distress signal to Agency Command...');

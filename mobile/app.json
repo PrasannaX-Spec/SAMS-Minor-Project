@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "SGIMS Guard",
-    "slug": "sgims-guard-mobile",
+    "name": "SAMS Guard",
+    "slug": "sams-guard-mobile",
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
